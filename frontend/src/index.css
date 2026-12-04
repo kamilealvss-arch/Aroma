@@ -11,8 +11,9 @@
 }
 
 @theme {
-  /* Fonte Oficial Amarego */
+  /* Fontes Oficiais Aroma */
   --font-amarego: 'Amarego', serif;
+  --font-montserrat: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
 
   /* Paleta Oficial Aroma */
   --color-aroma-bg: #f6efdd;
@@ -131,4 +132,58 @@ body {
     #f6efdd 64px,
     #f6efdd 128px
   );
+}
+
+/* Fontes Oficiais Utilitárias Aroma */
+.font-amarego {
+  font-family: 'Amarego', Georgia, serif;
+}
+
+.font-montserrat {
+  font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Fundo Quadriculado Editorial Creme Aroma (Ref. 1 em cores oficiais) */
+.bg-aroma-grid {
+  background-color: #f6efdd;
+  background-image:
+    linear-gradient(to right, rgba(198, 142, 91, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(198, 142, 91, 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Listras Verticais Sutis Vinho & Creme Aroma (Seção Dividida Ref. 1) */
+.bg-aroma-pinstripes-wine {
+  background-color: #f6efdd;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(130, 11, 40, 0.085) 0px,
+    rgba(130, 11, 40, 0.085) 18px,
+    #f6efdd 18px,
+    #f6efdd 36px
+  );
+}
+
+/* Faixa Ticket / Xadrez Alternado Aroma (Vinho, Creme, Verde Oliva) */
+.bg-aroma-checker-strip {
+  height: 22px;
+  background-color: #f6efdd;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      #820b28 0px,
+      #820b28 22px,
+      #f6efdd 22px,
+      #f6efdd 44px
+    ),
+    repeating-linear-gradient(
+      to right,
+      #f6efdd 0px,
+      #f6efdd 22px,
+      #7e8b60 22px,
+      #7e8b60 44px
+    );
+  background-size: 44px 11px;
+  background-position: 0 0, 0 11px;
+  background-repeat: repeat-x;
 }

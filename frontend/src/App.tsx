@@ -17,10 +17,27 @@ import { ReportsView } from './components/ReportsView.tsx';
 import { AuditView } from './components/AuditView.tsx';
 import { KanbanView } from './components/KanbanView.tsx';
 import { ClientMenuView } from './components/ClientMenuView.tsx';
+import { LandingPageView } from './components/landing/LandingPageView.tsx';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 
+type AppView = 'landing' | 'admin' | 'client';
+
+function getViewFromPathname(pathname: string): AppView {
+  if (pathname.startsWith('/admin')) return 'admin';
+  if (pathname.startsWith('/cardapio')) return 'client';
+  return 'landing';
+}
+
+function getPathnameForView(view: AppView): string {
+  if (view === 'admin') return '/admin';
+  if (view === 'client') return '/cardapio';
+  return '/';
+}
+
 export default function App() {
-  const [currentView, setCurrentView] = useState<'admin' | 'client'>('admin');
+  const [currentView, setCurrentView] = useState<AppView>(() =>
+    typeof window !== 'undefined' ? getViewFromPathname(window.location.pathname) : 'landing'
+  );
   const [adminTab, setAdminTab] = useState<'dashboard' | 'kanban' | 'products' | 'stock' | 'reports' | 'audit'>('dashboard');
   const [clientCategory, setClientCategory] = useState<string>('HOME');
   const [clientSubcategory, setClientSubcategory] = useState<string>('ALL');
@@ -147,6 +164,24 @@ export default function App() {
   useEffect(() => {
     loadInitialData(false);
   }, [loadInitialData]);
+
+  // Sincronização leve da URL com a visão atual (/ = Landing, /cardapio = Cliente, /admin = Painel)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const targetPath = getPathnameForView(currentView);
+    if (window.location.pathname !== targetPath) {
+      window.history.replaceState(null, '', targetPath);
+    }
+  }, [currentView]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      setCurrentView(getViewFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const hasActiveOrder = orders.some(
     (o) => o.status === 'recebido' || o.status === 'preparando' || o.status === 'pronto'
@@ -351,6 +386,24 @@ export default function App() {
     showToast('Retornou ao Painel Administrativo.', 'info');
   };
 
+  // Navegação a partir da Landing Page e retorno para ela
+  const handleOpenMenuFromLanding = (category?: string) => {
+    setClientCategory(category || 'HOME');
+    setClientSubcategory('ALL');
+    setCurrentView('client');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenAdminFromLanding = () => {
+    setCurrentView('admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenLanding = () => {
+    setCurrentView('landing');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleResetDemo = async () => {
     if (confirm('Deseja restaurar os dados de demonstração originais?')) {
       await api.resetDemo();
@@ -365,96 +418,107 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-stone-50 md:bg-white flex flex-col md:flex-row font-sans w-full max-w-full">
-      {/* Sidebar Lateral com Recorte Curvo, Categorias Dinâmicas e Troca de Perfil */}
-      <Sidebar
-        currentView={currentView}
-        onViewChange={setCurrentView}
-        adminTab={adminTab}
-        onAdminTabChange={setAdminTab}
-        currentUser={currentUser}
-        users={users}
-        onSwitchUser={handleSwitchUser}
-        alerts={alerts}
-        activeOrdersCount={activeOrdersCount}
-        onResetDemo={handleResetDemo}
-        clientCategory={clientCategory}
-        onClientCategoryChange={handleClientCategoryChange}
-        clientSubcategory={clientSubcategory}
-        onClientSubcategoryChange={setClientSubcategory}
-        products={products}
-        onBackToAdmin={handleBackToAdmin}
-      />
-
-      {/* Conteúdo Principal */}
-      <main className="flex-1 min-w-0 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-6">
-        {currentView === 'admin' ? (
-          <div>
-            {adminTab === 'dashboard' && (
-              <DashboardView
-                metrics={metrics}
-                last7Days={last7Days}
-                alerts={alerts}
-                recentOrders={recentOrders}
-                onQuickRestock={handleQuickRestock}
-                onUpdateOrderStatus={handleUpdateOrderStatus}
-                onNavigateToTab={(tab) => setAdminTab(tab as any)}
-              />
-            )}
-
-            {adminTab === 'kanban' && (
-              <KanbanView
-                orders={orders}
-                onUpdateOrderStatus={handleUpdateOrderStatus}
-                onRefresh={syncLiveData}
-              />
-            )}
-
-            {adminTab === 'products' && (
-              <ProductsView
-                products={products}
-                onCreateProduct={handleCreateProduct}
-                onUpdateProduct={handleUpdateProduct}
-                onBatchUpdateProducts={handleBatchUpdateProducts}
-                onSoftDeleteProduct={handleSoftDeleteProduct}
-                onRestoreProduct={handleRestoreProduct}
-              />
-            )}
-
-            {adminTab === 'stock' && (
-              <StockView
-                products={products}
-                ingredients={ingredients}
-                alerts={alerts}
-                onAdjustStock={handleAdjustStock}
-                onAdjustIngredientStock={handleAdjustIngredientStock}
-                onCreateIngredient={handleCreateIngredient}
-                onRefresh={async () => {
-                  const freshIngredients = await api.getIngredients();
-                  setIngredients(freshIngredients);
-                  await syncLiveData();
-                }}
-              />
-            )}
-
-            {adminTab === 'reports' && <ReportsView />}
-
-            {adminTab === 'audit' && <AuditView />}
-          </div>
-        ) : (
-          /* Visão do Cardápio do Cliente com Acompanhamento em Tempo Real e Categorias Laterais */
-          <ClientMenuView
+      {currentView === 'landing' ? (
+        <LandingPageView
+          products={products}
+          onOpenMenu={handleOpenMenuFromLanding}
+          onOpenAdmin={handleOpenAdminFromLanding}
+        />
+      ) : (
+        <>
+          {/* Sidebar Lateral com Recorte Curvo, Categorias Dinâmicas e Troca de Perfil */}
+          <Sidebar
+            currentView={currentView}
+            onViewChange={(view) => setCurrentView(view)}
+            adminTab={adminTab}
+            onAdminTabChange={setAdminTab}
+            currentUser={currentUser}
+            users={users}
+            onSwitchUser={handleSwitchUser}
+            alerts={alerts}
+            activeOrdersCount={activeOrdersCount}
+            onResetDemo={handleResetDemo}
+            clientCategory={clientCategory}
+            onClientCategoryChange={handleClientCategoryChange}
+            clientSubcategory={clientSubcategory}
+            onClientSubcategoryChange={setClientSubcategory}
             products={products}
-            orders={orders}
-            onCreateOrder={handleCreateOrder}
-            onOrderSuccess={syncLiveData}
-            selectedCategory={clientCategory}
-            onSelectCategory={handleClientCategoryChange}
-            selectedSubcategory={clientSubcategory}
-            onSelectSubcategory={setClientSubcategory}
             onBackToAdmin={handleBackToAdmin}
+            onOpenLanding={handleOpenLanding}
           />
-        )}
-      </main>
+
+          {/* Conteúdo Principal */}
+          <main className="flex-1 min-w-0 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-6">
+            {currentView === 'admin' ? (
+              <div>
+                {adminTab === 'dashboard' && (
+                  <DashboardView
+                    metrics={metrics}
+                    last7Days={last7Days}
+                    alerts={alerts}
+                    recentOrders={recentOrders}
+                    onQuickRestock={handleQuickRestock}
+                    onUpdateOrderStatus={handleUpdateOrderStatus}
+                    onNavigateToTab={(tab) => setAdminTab(tab as any)}
+                  />
+                )}
+
+                {adminTab === 'kanban' && (
+                  <KanbanView
+                    orders={orders}
+                    onUpdateOrderStatus={handleUpdateOrderStatus}
+                    onRefresh={syncLiveData}
+                  />
+                )}
+
+                {adminTab === 'products' && (
+                  <ProductsView
+                    products={products}
+                    onCreateProduct={handleCreateProduct}
+                    onUpdateProduct={handleUpdateProduct}
+                    onBatchUpdateProducts={handleBatchUpdateProducts}
+                    onSoftDeleteProduct={handleSoftDeleteProduct}
+                    onRestoreProduct={handleRestoreProduct}
+                  />
+                )}
+
+                {adminTab === 'stock' && (
+                  <StockView
+                    products={products}
+                    ingredients={ingredients}
+                    alerts={alerts}
+                    onAdjustStock={handleAdjustStock}
+                    onAdjustIngredientStock={handleAdjustIngredientStock}
+                    onCreateIngredient={handleCreateIngredient}
+                    onRefresh={async () => {
+                      const freshIngredients = await api.getIngredients();
+                      setIngredients(freshIngredients);
+                      await syncLiveData();
+                    }}
+                  />
+                )}
+
+                {adminTab === 'reports' && <ReportsView />}
+
+                {adminTab === 'audit' && <AuditView />}
+              </div>
+            ) : (
+              /* Visão do Cardápio do Cliente com Acompanhamento em Tempo Real e Categorias Laterais */
+              <ClientMenuView
+                products={products}
+                orders={orders}
+                onCreateOrder={handleCreateOrder}
+                onOrderSuccess={syncLiveData}
+                selectedCategory={clientCategory}
+                onSelectCategory={handleClientCategoryChange}
+                selectedSubcategory={clientSubcategory}
+                onSelectSubcategory={setClientSubcategory}
+                onBackToAdmin={handleBackToAdmin}
+              />
+            )}
+          </main>
+        </>
+      )}
 
       {/* Toast Notification */}
       {toast && (
