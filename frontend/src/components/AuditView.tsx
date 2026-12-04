@@ -20,16 +20,20 @@ import { AuditLog, AuditActionType } from '../../../shared/types/index.ts';
 export const AuditView: React.FC = () => {
   const [allLogs, setAllLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchLogs = async () => {
     setLoading(true);
+    setErrorMessage(null);
     try {
       const data = await api.getAuditLogs('ALL', '');
       setAllLogs(data);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Erro ao buscar logs de auditoria:', err);
+      setAllLogs([]);
+      setErrorMessage(err?.message || 'Não foi possível carregar os logs de auditoria.');
     } finally {
       setLoading(false);
     }
@@ -162,6 +166,11 @@ export const AuditView: React.FC = () => {
         </div>
 
         {/* 4 Cards de Resumo de Auditoria com o padrão da página de Relatórios */}
+        {errorMessage && (
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+            {errorMessage}
+          </div>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
           {/* Card 1: Total Auditado */}
           <div

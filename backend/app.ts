@@ -1,6 +1,8 @@
-import express from 'express';
-import { db } from './db/db.ts';
+import crypto from 'crypto';
+import express, { Request, Response, NextFunction, RequestHandler } from 'express';
+import { db, AppError } from './db/db.ts';
 import { processProductImagesForStorage } from './services/storage.ts';
+import { SystemUser, UserRole } from '../shared/types/index.ts';
 import {
   calculateDailyMetrics,
   calculateLast7DaysSales,
@@ -9,297 +11,542 @@ import {
   generateCustomerReport,
 } from '../shared/logic/cafeRules.ts';
 
-export function createExpressApp() {
-  const app = express();
+interface RequestWithActor extends Request {
+  actor?: SystemUser;
+}
 
-  app.use(express.json({ limit: '15mb' }));
+function asyncHandler(
+  fn: (req: RequestWithActor, res: Response, next: NextFunction) => Promise<void>
+): RequestHandler {
+  return (req, res, next) => {
+    Promise.resolve(fn(req as RequestWithActor, res, next)).catch(next);
+  };
+}
 
-  const router = express.Router();
+/**
+ * Comparação em tempo constante para evitar timing attacks na validação de tokens administrativos.
+ */
+function timingSafeMatch(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
-  // ==================== ROTAS DE USUÁRIOS E PERFIL ====================
-  router.get('/users', async (req, res) => {
+function extractAdminToken(req: Request): string {
+  const authHeader = req.header('authorization') || '';
+  if (authHeader.toLowerCase().startsWith('bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  return (req.header('x-admin-token') || '').trim();
+}
+
+function isValidAdminToken(req: Request): boolean {
+  const configuredToken = process.env.ADMIN_ACCESS_TOKEN?.trim();
+  if (!configuredToken) return false;
+  const provided = extractAdminToken(req);
+  if (!provided) return false;
+  return timingSafeMatch(provided, configuredToken);
+}
+
+function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+  const configuredToken = process.env.ADMIN_ACCESS_TOKEN?.trim();
+  if (!configuredToken) {
+    next();
+    return;
+  }
+  if (!isValidAdminToken(req)) {
+    res.status(401).json({
+      error: 'Autenticação administrativa obrigatória. Informe o token de acesso.',
+      code: 'ADMIN_AUTH_REQUIRED',
+    });
+    return;
+  }
+  next();
+}
+
+function requireRoles(...allowedRoles: UserRole[]): RequestHandler {
+  return asyncHandler(async (req, _res, next) => {
     await db.syncUsers();
-    res.json(db.getUsers());
-  });
-
-  router.get('/currentUser', async (req, res) => {
-    await db.syncUsers();
-    res.json(db.getCurrentUser());
-  });
-
-  router.post('/switchUser', async (req, res) => {
-    await db.syncUsers();
-    const { userId } = req.body;
-    try {
-      const user = db.setCurrentUser(userId);
-      res.json(user);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
+    const actor = db.resolveActor(req.header('x-actor-user-id') || undefined, true);
+    req.actor = actor;
+    if (allowedRoles.length > 0 && !allowedRoles.includes(actor.role)) {
+      throw new AppError(
+        `Acesso negado: o perfil "${actor.role}" não tem permissão para esta operação.`,
+        403
+      );
     }
+    next();
   });
+}
 
-  // ==================== ROTAS DE PRODUTOS ====================
-  // 1. Gestão de Produtos (Cardápio) com ETag / 304 para evitar reenvio de imagens
-  router.get('/products', async (req, res) => {
-    await db.syncProductsFull();
-    const includeInactive = req.query.includeInactive === 'true';
-    const etag = db.getProductsEtag(includeInactive);
-    res.setHeader('ETag', etag);
-    res.setHeader('Cache-Control', 'private, no-cache');
+function createRateLimiter(options: { windowMs: number; maxRequests: number; keyPrefix: string }): RequestHandler {
+  const hits = new Map<string, { count: number; resetAt: number }>();
 
-    if (req.headers['if-none-match'] === etag) {
-      res.status(304).end();
+  return (req, res, next) => {
+    const now = Date.now();
+    // Limpeza simples quando o mapa cresce para evitar consumo ilimitado de memória
+    if (hits.size > 2000) {
+      for (const [k, v] of hits.entries()) {
+        if (v.resetAt <= now) hits.delete(k);
+      }
+    }
+
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const key = `${options.keyPrefix}:${ip}`;
+    const entry = hits.get(key);
+
+    if (!entry || entry.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + options.windowMs });
+      next();
       return;
     }
 
-    res.json(db.getProducts(includeInactive));
+    entry.count += 1;
+    if (entry.count > options.maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      res.status(429).json({
+        error: 'Muitas requisições em pouco tempo. Aguarde alguns segundos e tente novamente.',
+      });
+      return;
+    }
+
+    next();
+  };
+}
+
+export function createExpressApp() {
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  // Cabeçalhos básicos de segurança HTTP
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
   });
 
-  router.post('/products', async (req, res) => {
-    try {
-      await Promise.all([db.syncUsers(), db.syncProductsMetadata()]);
-      const productIdHint = req.body?.id || `prod_${Date.now()}`;
-      const preparedBody = await processProductImagesForStorage(req.body, productIdHint);
-      const product = db.createProduct(preparedBody);
-      await db.flushPendingOps();
+  const standardJsonParser = express.json({ limit: '512kb' });
+  const productImageJsonParser = express.json({ limit: '10mb' });
+
+  const generalLimiter = createRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 240,
+    keyPrefix: 'api',
+  });
+  const orderCreateLimiter = createRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 25,
+    keyPrefix: 'orders_create',
+  });
+  const mutationLimiter = createRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 60,
+    keyPrefix: 'mutations',
+  });
+
+  const router = express.Router();
+  router.use(generalLimiter);
+
+  const ALL_STAFF_ROLES: UserRole[] = ['Administrador', 'Sub-gerente', 'Barista / Caixa'];
+  const MANAGER_ROLES: UserRole[] = ['Administrador', 'Sub-gerente'];
+  const ADMIN_ONLY: UserRole[] = ['Administrador'];
+
+  // ==================== ROTAS DE USUÁRIOS E PERFIL ====================
+  router.get(
+    '/users',
+    asyncHandler(async (_req, res) => {
+      await db.syncUsers();
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(db.getUsers());
+    })
+  );
+
+  router.get(
+    '/currentUser',
+    asyncHandler(async (req, res) => {
+      await db.syncUsers();
+      const actor = db.resolveActor(req.header('x-actor-user-id') || undefined);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(actor);
+    })
+  );
+
+  router.post(
+    '/switchUser',
+    standardJsonParser,
+    mutationLimiter,
+    asyncHandler(async (req, res) => {
+      await db.syncUsers();
+      const userId = typeof req.body?.userId === 'string' ? req.body.userId.trim() : '';
+      if (!userId) {
+        throw new AppError('userId é obrigatório.', 400);
+      }
+      const user = db.getUserById(userId);
+      res.json(user);
+    })
+  );
+
+  // ==================== ROTAS DE PRODUTOS ====================
+  // 1. Gestão de Produtos (Cardápio) com ETag / 304 para evitar reenvio de imagens
+  router.get(
+    '/products',
+    asyncHandler(async (req, res) => {
+      await db.syncProductsFull();
+      const includeInactive = req.query.includeInactive === 'true';
+      const etag = db.getProductsEtag(includeInactive);
+      res.setHeader('ETag', etag);
+      res.setHeader('Cache-Control', 'private, no-cache');
+
+      if (req.headers['if-none-match'] === etag) {
+        res.status(304).end();
+        return;
+      }
+
+      res.json(db.getProducts(includeInactive));
+    })
+  );
+
+  router.post(
+    '/products',
+    requireAdminAuth,
+    mutationLimiter,
+    productImageJsonParser,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      await db.syncProductsMetadata();
+      const productIdHint = typeof req.body?.id === 'string' ? req.body.id : `prod_${Date.now()}`;
+      const preparedBody = await processProductImagesForStorage(req.body || {}, productIdHint);
+      const product = await db.createProduct(preparedBody, req.actor!);
       res.status(201).json(product);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
-  router.put('/products/:id', async (req, res) => {
-    try {
-      await Promise.all([
-        db.syncUsers(),
-        db.syncProductsMetadata(!db.getProductById(req.params.id)),
-      ]);
-      const preparedBody = await processProductImagesForStorage(req.body, req.params.id);
-      const product = db.updateProduct(req.params.id, preparedBody);
-      await db.flushPendingOps();
+  router.put(
+    '/products/:id',
+    requireAdminAuth,
+    mutationLimiter,
+    productImageJsonParser,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      await db.syncProductsMetadata(!db.getProductById(req.params.id));
+      const preparedBody = await processProductImagesForStorage(req.body || {}, req.params.id);
+      const product = await db.updateProduct(req.params.id, preparedBody, req.actor!);
       res.json(product);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
   // ⭐ REQUISITO 4 (PONTO DE OURO): Exclusão Lógica
-  router.delete('/products/:id', async (req, res) => {
-    try {
-      await Promise.all([
-        db.syncUsers(),
-        db.syncProductsMetadata(!db.getProductById(req.params.id)),
-      ]);
-      const product = db.softDeleteProduct(req.params.id);
-      await db.flushPendingOps();
+  router.delete(
+    '/products/:id',
+    requireAdminAuth,
+    mutationLimiter,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      await db.syncProductsMetadata(!db.getProductById(req.params.id));
+      const product = await db.softDeleteProduct(req.params.id, req.actor!);
       res.json({
         message: 'Produto desativado com sucesso (exclusão lógica). O histórico de vendas foi mantido.',
         product,
       });
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
-  router.post('/products/:id/restore', async (req, res) => {
-    try {
-      await Promise.all([
-        db.syncUsers(),
-        db.syncProductsMetadata(!db.getProductById(req.params.id)),
-      ]);
-      const product = db.restoreProduct(req.params.id);
-      await db.flushPendingOps();
+  router.post(
+    '/products/:id/restore',
+    requireAdminAuth,
+    mutationLimiter,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      await db.syncProductsMetadata(!db.getProductById(req.params.id));
+      const product = await db.restoreProduct(req.params.id, req.actor!);
       res.json({
         message: 'Produto reativado com sucesso no cardápio.',
         product,
       });
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
   // ==================== ROTAS DE ESTOQUE ====================
-  // 2. Controle de Estoque Inteligente (Requisito 19 - RF04)
-  router.post('/products/:id/stock', async (req, res) => {
-    const { newStock, reason } = req.body;
-    try {
-      await Promise.all([
-        db.syncUsers(),
-        db.syncProductsMetadata(!db.getProductById(req.params.id)),
-      ]);
-      const product = db.adjustStock(req.params.id, Number(newStock), reason);
-      await db.flushPendingOps();
+  router.post(
+    '/products/:id/stock',
+    requireAdminAuth,
+    mutationLimiter,
+    standardJsonParser,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      await db.syncProductsMetadata(!db.getProductById(req.params.id));
+      const { newStock, reason } = req.body || {};
+      const product = await db.adjustStock(req.params.id, newStock, reason, req.actor!);
       res.json(product);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
-  router.get('/stock/alerts', async (req, res) => {
-    await db.syncProductsMetadata();
-    res.json(db.getStockAlerts());
-  });
+  router.get(
+    '/stock/alerts',
+    requireAdminAuth,
+    asyncHandler(async (_req, res) => {
+      await db.syncProductsMetadata();
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(db.getStockAlerts());
+    })
+  );
 
   // ==================== ROTAS DE INGREDIENTES E MATÉRIAS-PRIMAS ====================
-  router.get('/ingredients', async (req, res) => {
-    await db.syncIngredients();
-    res.json(db.getIngredients());
-  });
+  router.get(
+    '/ingredients',
+    requireAdminAuth,
+    asyncHandler(async (_req, res) => {
+      await db.syncIngredients();
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(db.getIngredients());
+    })
+  );
 
-  router.post('/ingredients', async (req, res) => {
-    try {
-      await Promise.all([db.syncUsers(), db.syncIngredients()]);
-      const ingredient = db.createIngredient(req.body);
-      await db.flushPendingOps();
+  router.post(
+    '/ingredients',
+    requireAdminAuth,
+    mutationLimiter,
+    standardJsonParser,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      await db.syncIngredients();
+      const ingredient = await db.createIngredient(req.body || {}, req.actor!);
       res.status(201).json(ingredient);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
-  router.post('/ingredients/:id/stock', async (req, res) => {
-    const { newStock, reason } = req.body;
-    try {
-      await Promise.all([
-        db.syncUsers(),
-        db.syncIngredients(!db.getIngredientById(req.params.id)),
-      ]);
-      const ingredient = db.adjustIngredientStock(req.params.id, Number(newStock), reason);
-      await db.flushPendingOps();
+  router.post(
+    '/ingredients/:id/stock',
+    requireAdminAuth,
+    mutationLimiter,
+    standardJsonParser,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      await db.syncIngredients(!db.getIngredientById(req.params.id));
+      const { newStock, reason } = req.body || {};
+      const ingredient = await db.adjustIngredientStock(req.params.id, newStock, reason, req.actor!);
       res.json(ingredient);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
   // ==================== ROTAS DE PEDIDOS ====================
-  router.get('/orders', async (req, res) => {
-    await db.syncOrders();
-    res.json(db.getOrders());
-  });
+  router.get(
+    '/orders',
+    asyncHandler(async (_req, res) => {
+      await db.syncOrders();
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(db.getOrders());
+    })
+  );
 
-  // REQUISITO 5 & RF04: Criação do pedido com baixa automática no estoque
-  router.post('/orders', async (req, res) => {
-    try {
-      await Promise.all([db.syncUsers(), db.syncProductsMetadata(), db.syncOrders(true)]);
-      const order = db.createOrder(req.body);
-      await db.flushPendingOps();
+  // REQUISITO 5 & RF04: Criação do pedido com baixa atômica no estoque e validação de preços no servidor
+  router.post(
+    '/orders',
+    orderCreateLimiter,
+    standardJsonParser,
+    asyncHandler(async (req, res) => {
+      await db.syncUsers();
+      const actor = db.resolveActor(req.header('x-actor-user-id') || undefined);
+      const order = await db.createOrder(req.body || {}, actor);
       res.status(201).json(order);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
-  router.patch('/orders/:id/status', async (req, res) => {
-    try {
-      await Promise.all([
-        db.syncUsers(),
-        db.syncOrders(!db.getOrderById(req.params.id)),
-      ]);
-      const order = db.updateOrderStatus(req.params.id, req.body.status);
-      await db.flushPendingOps();
+  router.patch(
+    '/orders/:id/status',
+    requireAdminAuth,
+    mutationLimiter,
+    standardJsonParser,
+    requireRoles(...ALL_STAFF_ROLES),
+    asyncHandler(async (req, res) => {
+      const order = await db.updateOrderStatus(req.params.id, req.body?.status, req.actor!);
       res.json(order);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
-  });
+    })
+  );
 
   // ==================== SINCRONIZAÇÃO LEVE EM TEMPO REAL (SEM IMAGENS) ====================
-  router.get('/sync/live', async (req, res) => {
-    await Promise.all([db.syncOrders(), db.syncProductsMetadata()]);
-    const orders = db.getOrders();
-    const products = db.getProducts(true);
-    const metrics = calculateDailyMetrics(orders, products);
-    const last7Days = calculateLast7DaysSales(orders);
-    const alerts = db.getStockAlerts();
-    const recentOrders = orders.slice(0, 6);
-    const productsMeta = db.getProductsMeta(true);
+  router.get(
+    '/sync/live',
+    asyncHandler(async (_req, res) => {
+      await Promise.all([db.syncOrders(true), db.syncProductsMetadata()]);
+      const orders = db.getOrders();
+      const products = db.getProducts(true);
+      const metrics = calculateDailyMetrics(orders, products);
+      const last7Days = calculateLast7DaysSales(orders);
+      const alerts = db.getStockAlerts();
+      const recentOrders = orders.slice(0, 6);
+      const productsMeta = db.getProductsMeta(true);
 
-    res.setHeader('Cache-Control', 'no-store');
-    res.json({
-      orders,
-      dashboard: {
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        orders,
+        dashboard: {
+          metrics,
+          last7Days,
+          alerts,
+          recentOrders,
+        },
+        productsMeta,
+      });
+    })
+  );
+
+  // ==================== DASHBOARD GERENCIAL ====================
+  router.get(
+    '/dashboard',
+    requireAdminAuth,
+    asyncHandler(async (_req, res) => {
+      await Promise.all([db.syncOrders(true), db.syncProductsMetadata()]);
+      const orders = db.getOrders();
+      const products = db.getProducts(true);
+      const metrics = calculateDailyMetrics(orders, products);
+      const last7Days = calculateLast7DaysSales(orders);
+      const alerts = db.getStockAlerts();
+      const recentOrders = orders.slice(0, 6);
+
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
         metrics,
         last7Days,
         alerts,
         recentOrders,
-      },
-      productsMeta,
-    });
-  });
-
-  // ==================== DASHBOARD GERENCIAL ====================
-  // 3. Dashboard Gerencial (Requisito 8)
-  router.get('/dashboard', async (req, res) => {
-    await Promise.all([db.syncOrders(), db.syncProductsMetadata()]);
-    const orders = db.getOrders();
-    const products = db.getProducts(true);
-    const metrics = calculateDailyMetrics(orders, products);
-    const last7Days = calculateLast7DaysSales(orders);
-    const alerts = db.getStockAlerts();
-    const recentOrders = orders.slice(0, 6);
-
-    res.json({
-      metrics,
-      last7Days,
-      alerts,
-      recentOrders,
-    });
-  });
+      });
+    })
+  );
 
   // ==================== ÁREA DE RELATÓRIOS ====================
-  // 4. Área de Relatórios (Requisito 10)
-  router.get('/reports/sales', async (req, res) => {
-    await db.syncOrders();
-    const { start, end } = req.query as { start?: string; end?: string };
-    const orders = db.getOrders();
-    const report = generateSalesReport(orders, start, end);
-    res.json(report);
-  });
+  router.get(
+    '/reports/sales',
+    requireAdminAuth,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      const { start, end } = req.query as { start?: string; end?: string };
+      const orders = await db.getOrdersForReports();
+      const report = generateSalesReport(orders, start, end);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(report);
+    })
+  );
 
-  router.get('/reports/abc-curve', async (req, res) => {
-    await Promise.all([db.syncOrders(), db.syncProductsMetadata()]);
-    const orders = db.getOrders();
-    const products = db.getProducts(true);
-    const report = generateABCCurveReport(orders, products);
-    res.json(report);
-  });
+  router.get(
+    '/reports/abc-curve',
+    requireAdminAuth,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (_req, res) => {
+      const [orders] = await Promise.all([db.getOrdersForReports(), db.syncProductsMetadata()]);
+      const products = db.getProducts(true);
+      const report = generateABCCurveReport(orders, products);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(report);
+    })
+  );
 
-  router.get('/reports/customers', async (req, res) => {
-    await db.syncOrders();
-    const orders = db.getOrders();
-    const report = generateCustomerReport(orders);
-    res.json(report);
-  });
+  router.get(
+    '/reports/customers',
+    requireAdminAuth,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (_req, res) => {
+      const orders = await db.getOrdersForReports();
+      const report = generateCustomerReport(orders);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(report);
+    })
+  );
 
   // ==================== AUDITORIA DE SEGURANÇA ====================
-  // 5. Auditoria de Segurança (Requisito 11)
-  router.get('/audit-logs', async (req, res) => {
-    await db.syncAuditLogs();
-    const { type, search } = req.query as { type?: string; search?: string };
-    const logs = db.getAuditLogs(type, search);
-    res.json(logs);
-  });
+  router.get(
+    '/audit-logs',
+    requireAdminAuth,
+    requireRoles(...ADMIN_ONLY),
+    asyncHandler(async (req, res) => {
+      await db.syncAuditLogs(true);
+      const { type, search } = req.query as { type?: string; search?: string };
+      const logs = db.getAuditLogs(type, search);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(logs);
+    })
+  );
 
-  // Diagnóstico de conexão e sincronização com o banco de dados PostgreSQL / Supabase
-  router.get('/health-db', async (req, res) => {
-    try {
-      const status = await db.getHealthStatus();
-      res.json(status);
-    } catch (err: any) {
-      res.status(500).json({ error: err?.message || String(err) });
-    }
-  });
+  // Diagnóstico de saúde (detalhes internos apenas em dev ou com ADMIN_ACCESS_TOKEN válido)
+  router.get(
+    '/health-db',
+    asyncHandler(async (req, res) => {
+      const includeDetails =
+        process.env.NODE_ENV !== 'production' && !process.env.VERCEL
+          ? true
+          : isValidAdminToken(req);
+      const status = await db.getHealthStatus(includeDetails);
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(status.status === 'ok' ? 200 : 503).json(status);
+    })
+  );
 
-  // Reset para dados de demonstração
-  router.post('/reset-demo', (req, res) => {
-    db.resetToDefaults();
-    res.json({ message: 'Dados restaurados com sucesso para os padrões originais.' });
-  });
+  // Reset para dados de demonstração (restrito a Administrador e bloqueado com PostgreSQL em produção)
+  router.post(
+    '/reset-demo',
+    requireAdminAuth,
+    mutationLimiter,
+    requireRoles(...ADMIN_ONLY),
+    asyncHandler(async (_req, res) => {
+      db.resetToDefaults();
+      res.json({ message: 'Dados restaurados com sucesso para os padrões originais.' });
+    })
+  );
 
-  // Monta as rotas em /api e também como raiz para suportar chamadas com ou sem prefixo
+  // Monta as rotas em /api; fallback na raiz apenas no runtime serverless da Vercel
   app.use('/api', router);
-  app.use('/', router);
+  if (process.env.VERCEL) {
+    app.use('/', router);
+  }
+
+  // Middleware global de tratamento de erros (captura todas as falhas assíncronas no Express 4)
+  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof AppError || (typeof err?.statusCode === 'number' && err.statusCode >= 400 && err.statusCode < 500)) {
+      res.status(err.statusCode).json({ error: err.message });
+      return;
+    }
+
+    if (err?.type === 'entity.too.large') {
+      res.status(413).json({
+        error: 'Payload muito grande. Comprima a imagem antes de enviar.',
+      });
+      return;
+    }
+
+    if (err instanceof SyntaxError && 'body' in err) {
+      res.status(400).json({ error: 'Corpo JSON inválido na requisição.' });
+      return;
+    }
+
+    if (err?.code === 'P2002') {
+      res.status(409).json({ error: 'Registro duplicado no banco de dados. Tente novamente.' });
+      return;
+    }
+
+    if (err?.code === 'P2003') {
+      res.status(400).json({ error: 'Referência inválida a registro inexistente no banco de dados.' });
+      return;
+    }
+
+    if (err?.code === 'P2025') {
+      res.status(404).json({ error: 'Registro não encontrado no banco de dados.' });
+      return;
+    }
+
+    console.error('❌ Erro interno não tratado na API:', err);
+    res.status(500).json({
+      error: 'Erro interno ao processar a solicitação no servidor.',
+    });
+  });
 
   return app;
 }

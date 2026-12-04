@@ -11,13 +11,16 @@ function getNormalizedDatabaseUrl(): string | undefined {
   if (!rawUrl) return undefined;
 
   let normalized = rawUrl;
-  if (normalized.includes(':6543') && !normalized.includes('pgbouncer=true')) {
+  const usesTransactionPooler = normalized.includes(':6543');
+  if (usesTransactionPooler && !normalized.includes('pgbouncer=true')) {
     const separator = normalized.includes('?') ? '&' : '?';
     normalized = `${normalized}${separator}pgbouncer=true`;
   }
   if (process.env.VERCEL && !normalized.includes('connection_limit=')) {
     const separator = normalized.includes('?') ? '&' : '?';
-    normalized = `${normalized}${separator}connection_limit=1`;
+    // Evita starvation/P2024 em Promise.all quando usando PgBouncer (porta 6543) na Vercel
+    const limit = usesTransactionPooler ? 5 : 3;
+    normalized = `${normalized}${separator}connection_limit=${limit}`;
   }
   return normalized;
 }

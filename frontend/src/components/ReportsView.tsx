@@ -24,7 +24,7 @@ import {
   Order,
   Product,
 } from '../../../shared/types/index.ts';
-import { formatCurrencyBRL } from '../../../shared/logic/cafeRules.ts';
+import { formatCurrencyBRL, getBusinessDateStr } from '../../../shared/logic/cafeRules.ts';
 
 type ActiveTab = 'sales' | 'abc' | 'customers';
 type DatePreset = 'today' | '7days' | '15days' | '30days' | 'month' | 'all' | 'custom';
@@ -35,10 +35,10 @@ export const ReportsView: React.FC = () => {
   // Aba ativa: Vendas & Faturamento (padrão), Curva ABC ou Clientes
   const [activeTab, setActiveTab] = useState<ActiveTab>('sales');
 
-  // Filtro de Datas
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  // Filtro de Datas (sempre no fuso horário comercial de Brasília)
+  const todayStr = useMemo(() => getBusinessDateStr(new Date()), []);
   const sevenDaysAgoStr = useMemo(
-    () => new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+    () => getBusinessDateStr(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)),
     []
   );
 
@@ -90,14 +90,15 @@ export const ReportsView: React.FC = () => {
 
   const [customersData, setCustomersData] = useState<CustomerLoyaltyItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastUpdatedTime, setLastUpdatedTime] = useState<string>(() =>
     new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
   );
 
-  // Carrega catálogo para mapear categorias
+  // Carrega catálogo completo (incluindo inativos por exclusão lógica) para mapear categorias no histórico
   useEffect(() => {
     api
-      .getProducts()
+      .getProducts(true)
       .then((prods) => setCatalogProducts(prods))
       .catch((err) => console.error('Erro ao carregar catálogo para relatórios:', err));
   }, []);
@@ -119,6 +120,7 @@ export const ReportsView: React.FC = () => {
   // Busca dados analíticos
   const fetchData = async (overrideStart?: string, overrideEnd?: string) => {
     setLoading(true);
+    setErrorMessage(null);
     try {
       const now = new Date();
       setLastUpdatedTime(now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
@@ -136,8 +138,9 @@ export const ReportsView: React.FC = () => {
         const data = await api.getCustomerReport();
         setCustomersData(data);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Erro ao carregar dados analíticos:', err);
+      setErrorMessage(err?.message || 'Erro ao carregar relatório do servidor.');
     } finally {
       setLoading(false);
     }
@@ -155,17 +158,16 @@ export const ReportsView: React.FC = () => {
       start = sevenDaysAgoStr;
       end = todayStr;
     } else if (preset === '15days') {
-      start = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      start = getBusinessDateStr(new Date(Date.now() - 14 * 24 * 60 * 60 * 1000));
       end = todayStr;
     } else if (preset === '30days') {
-      start = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      start = getBusinessDateStr(new Date(Date.now() - 29 * 24 * 60 * 60 * 1000));
       end = todayStr;
     } else if (preset === 'month') {
-      const now = new Date();
-      start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+      start = `${todayStr.slice(0, 7)}-01`;
       end = todayStr;
     } else if (preset === 'all') {
-      start = '2026-01-01';
+      start = '2020-01-01';
       end = todayStr;
     }
 
@@ -279,18 +281,29 @@ export const ReportsView: React.FC = () => {
     setTablePage(1);
   };
 
-  // Helper de Exportação CSV
+  // Helper seguro de Exportação CSV (proteção contra CSV/Formula Injection + escape de aspas)
+  const sanitizeCsvCell = (value: string | number): string => {
+    const raw = String(value ?? '');
+    const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${neutralized.replace(/"/g, '""')}"`;
+  };
+
   const exportToCSV = (filename: string, headers: string[], rows: (string | number)[][]) => {
-    const csvContent =
-      'data:text/csv;charset=utf-8,\uFEFF' +
-      [headers.join(';'), ...rows.map((e) => e.join(';'))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvLines = [
+      headers.map(sanitizeCsvCell).join(';'),
+      ...rows.map((row) => row.map(sanitizeCsvCell).join(';')),
+    ];
+    const blob = new Blob(['\uFEFF' + csvLines.join('\n')], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', url);
     link.setAttribute('download', `${filename}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleExportSalesCSV = () => {
@@ -304,8 +317,8 @@ export const ReportsView: React.FC = () => {
       'Margem (%)',
     ];
     const rows = filteredAndSortedTableItems.map((i) => [
-      `"${i.productName}"`,
-      `"${i.category}"`,
+      i.productName,
+      i.category,
       i.quantity,
       i.totalRevenue.toFixed(2),
       i.totalProfit.toFixed(2),
@@ -328,8 +341,8 @@ export const ReportsView: React.FC = () => {
     ];
     const rows = abcData.items.map((i) => [
       i.classification,
-      `"${i.productName}"`,
-      `"${i.category}"`,
+      i.productName,
+      i.category,
       i.quantitySold,
       i.totalRevenue.toFixed(2),
       `${i.percentageOfRevenue}%`,
@@ -349,12 +362,12 @@ export const ReportsView: React.FC = () => {
       'Item Favorito',
     ];
     const rows = customersData.map((c) => [
-      `"${c.customerName}"`,
+      c.customerName,
       c.totalOrders,
       c.totalSpent.toFixed(2),
       c.averageTicket.toFixed(2),
-      c.lastOrderDate.slice(0, 10),
-      `"${c.favoriteProduct || 'N/A'}"`,
+      getBusinessDateStr(c.lastOrderDate),
+      c.favoriteProduct || 'N/A',
     ]);
     exportToCSV('aroma_clientes_fidelidade', headers, rows);
   };
@@ -474,6 +487,12 @@ export const ReportsView: React.FC = () => {
           Atualizado às {lastUpdatedTime}
         </span>
       </div>
+
+      {errorMessage && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+          {errorMessage}
+        </div>
+      )}
 
       {/* 3. BARRA DE FILTROS DE PERÍODO DISCRETA E ENXUTA */}
       {activeTab === 'sales' && (

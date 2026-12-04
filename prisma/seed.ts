@@ -95,9 +95,9 @@ async function main() {
     })),
   });
 
-  // 5. Cria Pedidos em lote e seus Itens em lote
+  // 5. Cria Pedidos em lote e seus Itens em lote (seleciona os mais recentes, incluindo hoje e Kanban ativo)
   console.log('📋 Inserindo pedidos...');
-  const orders = generateSeedOrders().slice(0, 10);
+  const orders = generateSeedOrders().slice(-20);
   
   await prisma.order.createMany({
     data: orders.map((ord) => ({
