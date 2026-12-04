@@ -171,7 +171,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </h1>
             <span className="inline-flex items-center gap-1.5 font-medium text-stone-500 bg-stone-100/80 px-2.5 py-0.5 rounded-full border border-stone-200/80 text-[11px]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#7e8b60]" />
-              {metrics.todayOrdersCount} {metrics.todayOrdersCount === 1 ? 'pedido hoje' : 'pedidos hoje'}
+              {metrics.todayOrdersCount} {metrics.todayOrdersCount === 1 ? 'pedido entregue hoje' : 'pedidos entregues hoje'}
             </span>
           </div>
 
@@ -205,17 +205,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </p>
           </div>
 
-          {/* Quantidade de Pedidos Hoje */}
+          {/* Quantidade de Pedidos Entregues Hoje */}
           <div className="p-5 rounded-2xl border border-stone-200/80 bg-white shadow-xs hover:shadow-md transition-all">
             <div className="flex items-center justify-between text-xs font-medium text-stone-500">
-              <span>Pedidos Hoje</span>
+              <span>Pedidos Entregues Hoje</span>
               <ShoppingBag className="w-4 h-4 text-[#924529]" />
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-[#924529] mt-2 tracking-tight">
               {metrics.todayOrdersCount}
             </div>
             <p className="text-[11px] text-stone-400 mt-2 font-medium">
-              Com baixa de estoque em tempo real
+              Contabilizado ao marcar como entregue
             </p>
           </div>
 

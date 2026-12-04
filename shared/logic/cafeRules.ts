@@ -12,6 +12,44 @@ import type {
   CustomerLoyaltyItem
 } from '../types/index.ts';
 
+export const BUSINESS_TIMEZONE = 'America/Sao_Paulo';
+
+/**
+ * Converte uma data (Date ou ISO string) para YYYY-MM-DD no fuso horário comercial (Brasília).
+ * Evita que pedidos feitos após 21:00 (UTC-3) caiam no dia seguinte por causa de UTC.
+ */
+export function getBusinessDateStr(
+  dateInput: Date | string = new Date(),
+  timeZone: string = BUSINESS_TIMEZONE
+): string {
+  const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  if (Number.isNaN(date.getTime())) {
+    return typeof dateInput === 'string' ? dateInput.slice(0, 10) : '';
+  }
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+
+  const year = parts.find((p) => p.type === 'year')?.value ?? '1970';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const day = parts.find((p) => p.type === 'day')?.value ?? '01';
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Retorna a data de contabilização financeira do pedido (data de entrega em Brasília).
+ */
+export function getOrderAccountingDateStr(
+  order: Order,
+  timeZone: string = BUSINESS_TIMEZONE
+): string {
+  const refIso = order.deliveredAt || order.updatedAt || order.createdAt;
+  return getBusinessDateStr(refIso, timeZone);
+}
+
 /**
  * Formata valor monetário em Real Brasileiro
  */
@@ -300,9 +338,73 @@ export function deductStockForOrder(
 }
 
 /**
+ * Estorno automático de estoque quando um pedido é cancelado
+ */
+export function restoreStockForCanceledOrder(
+  order: Order,
+  products: Product[],
+  user: SystemUser
+): { updatedProducts: Product[]; updatedOrder: Order; auditLogs: AuditLog[] } {
+  if (!order.stockDeducted) {
+    return { updatedProducts: products, updatedOrder: order, auditLogs: [] };
+  }
+
+  const auditLogs: AuditLog[] = [];
+  const stockDeltas = new Map<string, number>();
+
+  for (const item of order.items) {
+    stockDeltas.set(item.productId, (stockDeltas.get(item.productId) || 0) + item.quantity);
+
+    const prod = products.find((p) => p.id === item.productId);
+    if (prod && prod.isCombo && prod.comboItems && prod.comboItems.length > 0) {
+      for (const cItem of prod.comboItems) {
+        const toRestore = cItem.quantity * item.quantity;
+        stockDeltas.set(cItem.productId, (stockDeltas.get(cItem.productId) || 0) + toRestore);
+      }
+    }
+  }
+
+  const updatedProducts = products.map((prod) => {
+    const qtyToRestore = stockDeltas.get(prod.id);
+    if (!qtyToRestore) return prod;
+
+    const newStock = prod.stockQuantity + qtyToRestore;
+    const detailMsg = `Estorno automático de estoque: Cancelamento do Pedido #${order.orderNumber} (${order.customerName}) devolveu +${qtyToRestore} un. de "${prod.name}". Estoque atual: ${newStock}.`;
+
+    auditLogs.push(
+      createAuditLog(
+        user,
+        'ESTOQUE_AJUSTADO',
+        'Estoque',
+        detailMsg,
+        prod.id,
+        prod.stockQuantity,
+        newStock
+      )
+    );
+
+    return {
+      ...prod,
+      stockQuantity: newStock,
+      updatedAt: new Date().toISOString(),
+    };
+  });
+
+  const updatedOrder: Order = {
+    ...order,
+    stockDeducted: false,
+    updatedAt: new Date().toISOString(),
+  };
+
+  return { updatedProducts, updatedOrder, auditLogs };
+}
+
+/**
  * REQUISITO 8: Dashboard Gerencial
+ * Contabiliza vendas exclusivamente quando o pedido é marcado como 'entregue'
+ * (usando a data de entrega no fuso horário de Brasília).
  * - Faturamento do Dia
- * - Quantidade de Pedidos Hoje
+ * - Quantidade de Pedidos Entregues Hoje
  * - Ticket Médio
  * - Lucro Estimado
  */
@@ -311,12 +413,12 @@ export function calculateDailyMetrics(
   products: Product[],
   todayDateStr?: string
 ): DailyDashboardMetrics {
-  const targetDatePrefix = todayDateStr || new Date().toISOString().slice(0, 10);
+  const targetDatePrefix = todayDateStr || getBusinessDateStr(new Date());
 
   const todayOrders = orders.filter((order) => {
     return (
-      order.createdAt.startsWith(targetDatePrefix) &&
-      order.status !== 'cancelado'
+      order.status === 'entregue' &&
+      getOrderAccountingDateStr(order) === targetDatePrefix
     );
   });
 
@@ -342,7 +444,7 @@ export function calculateDailyMetrics(
 }
 
 /**
- * Gráfico simples: Vendas nos últimos 7 dias
+ * Gráfico simples: Vendas (pedidos entregues) nos últimos 7 dias no fuso horário de Brasília
  */
 export function calculateLast7DaysSales(
   orders: Order[],
@@ -350,19 +452,24 @@ export function calculateLast7DaysSales(
 ): DaySalesSummary[] {
   const result: DaySalesSummary[] = [];
   const reference = baseDate ? new Date(baseDate) : new Date();
+  const baseBusinessDateStr = getBusinessDateStr(reference);
+  const [baseYear, baseMonth, baseDay] = baseBusinessDateStr.split('-').map(Number);
 
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(reference);
-    d.setDate(d.getDate() - i);
-    const dateStr = d.toISOString().slice(0, 10);
-    const dayName = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
+    // Usa meio-dia UTC para evitar deslocamentos de dia em qualquer timezone ao subtrair dias
+    const d = new Date(Date.UTC(baseYear, baseMonth - 1, baseDay - i, 12, 0, 0));
+    const dateStr = getBusinessDateStr(d);
+    const dayName = new Intl.DateTimeFormat('pt-BR', {
+      weekday: 'short',
+      timeZone: BUSINESS_TIMEZONE,
+    })
       .format(d)
       .replace('.', '');
-    const dayMonth = `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}`;
+    const dayMonth = `${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}`;
     const label = `${dayName.toUpperCase()} ${dayMonth}`;
 
     const dayOrders = orders.filter(
-      (o) => o.createdAt.startsWith(dateStr) && o.status !== 'cancelado'
+      (o) => o.status === 'entregue' && getOrderAccountingDateStr(o) === dateStr
     );
     const revenue = dayOrders.reduce((sum, o) => sum + o.totalAmount, 0);
 
@@ -378,7 +485,7 @@ export function calculateLast7DaysSales(
 }
 
 /**
- * REQUISITO 10: Relatório 1 - Vendas por Período
+ * REQUISITO 10: Relatório 1 - Vendas por Período (somente pedidos entregues)
  */
 export function generateSalesReport(
   orders: Order[],
@@ -386,8 +493,8 @@ export function generateSalesReport(
   endDateStr?: string
 ) {
   const filtered = orders.filter((o) => {
-    if (o.status === 'cancelado') return false;
-    const orderDate = o.createdAt.slice(0, 10);
+    if (o.status !== 'entregue') return false;
+    const orderDate = getOrderAccountingDateStr(o);
     if (startDateStr && orderDate < startDateStr) return false;
     if (endDateStr && orderDate > endDateStr) return false;
     return true;
@@ -451,10 +558,10 @@ export function generateABCCurveReport(
   classCSummary: { count: number; revenue: number };
   totalRevenue: number;
 } {
-  const nonCanceledOrders = orders.filter((o) => o.status !== 'cancelado');
+  const deliveredOrders = orders.filter((o) => o.status === 'entregue');
   const revenueByProduct = new Map<string, { quantity: number; revenue: number }>();
 
-  for (const order of nonCanceledOrders) {
+  for (const order of deliveredOrders) {
     for (const item of order.items) {
       const cur = revenueByProduct.get(item.productId) || { quantity: 0, revenue: 0 };
       cur.quantity += item.quantity;
@@ -545,21 +652,22 @@ export function generateCustomerReport(orders: Order[]): CustomerLoyaltyItem[] {
     productCounts: Map<string, number>;
   }>();
 
-  const validOrders = orders.filter((o) => o.status !== 'cancelado');
+  const validOrders = orders.filter((o) => o.status === 'entregue');
 
   for (const o of validOrders) {
     const key = o.customerName.trim() || 'Cliente Não Identificado';
+    const orderTimestamp = o.deliveredAt || o.updatedAt || o.createdAt;
     const existing = customerMap.get(key) || {
       ordersCount: 0,
       totalSpent: 0,
-      lastOrderDate: o.createdAt,
+      lastOrderDate: orderTimestamp,
       productCounts: new Map<string, number>(),
     };
 
     existing.ordersCount += 1;
     existing.totalSpent += o.totalAmount;
-    if (o.createdAt > existing.lastOrderDate) {
-      existing.lastOrderDate = o.createdAt;
+    if (orderTimestamp > existing.lastOrderDate) {
+      existing.lastOrderDate = orderTimestamp;
     }
 
     for (const item of o.items) {
