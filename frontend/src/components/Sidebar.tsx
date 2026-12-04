@@ -15,6 +15,7 @@ import {
   Cake,
   GlassWater,
   ArrowLeft,
+  Globe,
 } from 'lucide-react';
 import { SystemUser, StockAlert, Product } from '../../../shared/types/index.ts';
 import {
@@ -42,6 +43,7 @@ interface SidebarProps {
   onClientSubcategoryChange?: (subcategory: string) => void;
   products?: Product[];
   onBackToAdmin?: () => void;
+  onOpenLanding?: () => void;
 }
 
 interface NavItemConfig {
@@ -73,6 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onClientSubcategoryChange,
   products = [],
   onBackToAdmin,
+  onOpenLanding,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -322,6 +325,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           <div className="flex items-center space-x-2">
+            {onOpenLanding && (
+              <button
+                type="button"
+                onClick={onOpenLanding}
+                className="px-2.5 py-1 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-full text-xs font-bold flex items-center space-x-1 transition cursor-pointer"
+                title="Voltar para a Landing Page"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>Site</span>
+              </button>
+            )}
             {currentView === 'client' ? (
               <button
                 type="button"
@@ -668,6 +682,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
             );
           })}
         </nav>
+
+        {/* Atalho discreto para retornar à Landing Page */}
+        {onOpenLanding && (
+          <div className={isCollapsed ? 'px-2 pb-1 flex justify-center' : 'px-4 pb-1'}>
+            <button
+              type="button"
+              onClick={onOpenLanding}
+              title="Ver Site / Landing Page"
+              className={
+                isCollapsed
+                  ? 'w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer'
+                  : 'w-full py-2 px-3 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer'
+              }
+            >
+              <Globe className="w-4 h-4 shrink-0" />
+              {!isCollapsed && <span>Ver Site</span>}
+            </button>
+          </div>
+        )}
 
         {/* Rodapé: Card Branco com Perfil e Botão Circular de Ação no topo */}
         {isCollapsed ? (
