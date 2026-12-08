@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { api } from './services/api.ts';
+import { api, setAdminAccessToken } from './services/api.ts';
 import {
   Product,
   SystemUser,
@@ -47,15 +47,18 @@ export default function App() {
   const [last7Days, setLast7Days] = useState<DaySalesSummary[]>([]);
   const [recentOrders, setRecentOrders] = useState<Order[]>([]);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
+  const [isAdminAuthModalOpen, setIsAdminAuthModalOpen] = useState(false);
+  const [adminTokenInput, setAdminTokenInput] = useState('');
 
   const productsRef = useRef<Product[]>([]);
   const isSyncingRef = useRef<boolean>(false);
+  const pendingSyncRef = useRef<boolean>(false);
   const lastSyncAtRef = useRef<number>(0);
 
-  const showToast = (message: string, type: 'success' | 'info' | 'error' = 'success') => {
+  const showToast = useCallback((message: string, type: 'success' | 'info' | 'error' = 'success') => {
     setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
-  };
+    setTimeout(() => setToast(null), 4500);
+  }, []);
 
   // Carga inicial completa (executada 1x ao abrir ou ao resetar dados)
   const loadInitialData = useCallback(async (forceProducts: boolean = false) => {
@@ -79,14 +82,20 @@ export default function App() {
       setRecentOrders(liveData.dashboard.recentOrders);
       setOrders(liveData.orders);
       lastSyncAtRef.current = Date.now();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Erro ao carregar dados iniciais:', err);
+      showToast(err?.message || 'Erro ao conectar ao servidor. Verifique o banco de dados.', 'error');
     }
-  }, []);
+  }, [showToast]);
 
   // Sincronização leve em tempo real (apenas pedidos, dashboard e metadados sem imagens)
-  const syncLiveData = useCallback(async () => {
-    if (isSyncingRef.current) return;
+  const syncLiveData = useCallback(async (forceFollowUp: boolean = false) => {
+    if (isSyncingRef.current) {
+      if (forceFollowUp) {
+        pendingSyncRef.current = true;
+      }
+      return;
+    }
     isSyncingRef.current = true;
     try {
       const liveData = await api.getLiveSync();
@@ -124,7 +133,17 @@ export default function App() {
       console.error('Erro ao sincronizar dados em tempo real:', err);
     } finally {
       isSyncingRef.current = false;
+      if (pendingSyncRef.current) {
+        pendingSyncRef.current = false;
+        void syncLiveData(false);
+      }
     }
+  }, []);
+
+  useEffect(() => {
+    const handleAuthRequired = () => setIsAdminAuthModalOpen(true);
+    window.addEventListener('aroma-admin-auth-required', handleAuthRequired);
+    return () => window.removeEventListener('aroma-admin-auth-required', handleAuthRequired);
   }, []);
 
   const refreshProductsAndLive = useCallback(async () => {
@@ -141,7 +160,7 @@ export default function App() {
     });
     productsRef.current = safeProducts;
     setProducts(safeProducts);
-    await syncLiveData();
+    await syncLiveData(true);
   }, [syncLiveData]);
 
   useEffect(() => {
@@ -299,13 +318,23 @@ export default function App() {
     customerName: string;
     customerPhone?: string;
     tableOrTakeaway: string;
+    consumptionType?: Order['consumptionType'];
+    notes?: string;
     paymentMethod: Order['paymentMethod'];
-    items: Array<{ productId: string; quantity: number; notes?: string; selectedSize?: string }>;
+    items: Array<{
+      productId: string;
+      quantity: number;
+      notes?: string;
+      selectedSize?: string;
+      selectedAddons?: string[];
+      addons?: Array<{ name: string; price: number }>;
+      unitPrice?: number;
+    }>;
   }) => {
     try {
       const order = await api.createOrder(orderData);
       showToast(`Pedido #${order.orderNumber} realizado com sucesso! Baixa de estoque efetuada.`);
-      await syncLiveData();
+      await syncLiveData(true);
       return order;
     } catch (err: any) {
       showToast(err.message, 'error');
@@ -315,16 +344,17 @@ export default function App() {
 
   const handleUpdateOrderStatus = async (orderId: string, newStatus: Order['status']) => {
     try {
-      const nowIso = new Date().toISOString();
-      setOrders((prev) =>
-        prev.map((o) => (o.id === orderId ? { ...o, status: newStatus, updatedAt: nowIso } : o))
+      const updated = await api.updateOrderStatus(orderId, newStatus);
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+      showToast(
+        newStatus === 'entregue'
+          ? `Pedido #${updated.orderNumber} marcado como entregue e contabilizado nas vendas!`
+          : `Status do pedido atualizado para "${newStatus}"!`
       );
-      await api.updateOrderStatus(orderId, newStatus);
-      showToast(`Status do pedido atualizado para "${newStatus}"!`);
-      await syncLiveData();
+      await syncLiveData(true);
     } catch (err: any) {
-      showToast(err.message, 'error');
-      await syncLiveData();
+      showToast(err.message || 'Erro ao atualizar status do pedido.', 'error');
+      await syncLiveData(true);
     }
   };
 
@@ -353,10 +383,23 @@ export default function App() {
 
   const handleResetDemo = async () => {
     if (confirm('Deseja restaurar os dados de demonstração originais?')) {
-      await api.resetDemo();
-      await loadInitialData(true);
-      showToast('Dados restaurados com sucesso para os padrões iniciais!', 'info');
+      try {
+        await api.resetDemo();
+        await loadInitialData(true);
+        showToast('Dados restaurados com sucesso para os padrões iniciais!', 'info');
+      } catch (err: any) {
+        showToast(err.message || 'Não foi possível restaurar os dados de demonstração.', 'error');
+      }
     }
+  };
+
+  const handleSaveAdminToken = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAdminAccessToken(adminTokenInput);
+    setAdminTokenInput('');
+    setIsAdminAuthModalOpen(false);
+    await loadInitialData(true);
+    showToast('Token administrativo aplicado com sucesso.', 'info');
   };
 
   const activeOrdersCount = orders.filter(
@@ -455,6 +498,46 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* Modal de Token Administrativo (exibido apenas quando ADMIN_ACCESS_TOKEN está ativo no servidor) */}
+      {isAdminAuthModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSaveAdminToken}
+            className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-stone-200 space-y-4"
+          >
+            <div>
+              <h2 className="text-lg font-extrabold text-stone-900">Acesso Administrativo</h2>
+              <p className="text-xs text-stone-500 mt-1">
+                Este ambiente exige o token configurado em <code>ADMIN_ACCESS_TOKEN</code> para ações gerenciais.
+              </p>
+            </div>
+            <input
+              type="password"
+              value={adminTokenInput}
+              onChange={(e) => setAdminTokenInput(e.target.value)}
+              placeholder="Cole o token administrativo..."
+              required
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#820b28]"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsAdminAuthModalOpen(false)}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#820b28] hover:bg-[#680820] cursor-pointer"
+              >
+                Entrar
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (

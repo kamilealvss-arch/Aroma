@@ -6,13 +6,16 @@ import {
   updateProductWithAudit,
   checkStockAlerts,
   deductStockForOrder,
+  restoreStockForCanceledOrder,
   calculateDailyMetrics,
   calculateLast7DaysSales,
+  generateSalesReport,
   generateABCCurveReport,
   generateCustomerReport,
   classifyOrdersForKanban,
   formatElapsedTime,
   advanceOrderStatusWithAudit,
+  getBusinessDateStr,
 } from './cafeRules.ts';
 import type { Product, SystemUser, Order } from '../types/index.ts';
 
@@ -499,4 +502,128 @@ test('KANBAN BARISTA: advanceOrderStatusWithAudit avança de recebido -> prepara
   assert.ok(step2.updatedOrder.readyAt);
   assert.match(step2.auditLog.details, /avançou Pedido #205 .* de "preparando" para "pronto"/);
 });
+
+test('CONTABILIZAÇÃO NA ENTREGA: pedidos pendentes/preparando/prontos/cancelados não entram no faturamento até serem entregues', () => {
+  const todayStr = '2026-10-16';
+  const baseOrder: Order = {
+    id: 'o_base',
+    orderNumber: 3001,
+    customerName: 'Cliente Teste',
+    tableOrTakeaway: 'Mesa 01',
+    items: [
+      {
+        productId: sampleProduct.id,
+        productName: sampleProduct.name,
+        unitPrice: 20,
+        costPrice: 5,
+        quantity: 1,
+        subtotal: 20,
+      },
+    ],
+    totalAmount: 20,
+    totalCost: 5,
+    status: 'recebido',
+    paymentMethod: 'PIX',
+    stockDeducted: true,
+    createdAt: `${todayStr}T14:00:00.000Z`,
+    updatedAt: `${todayStr}T14:00:00.000Z`,
+  };
+
+  const orders: Order[] = [
+    { ...baseOrder, id: 'o_rec', status: 'recebido' },
+    { ...baseOrder, id: 'o_prep', status: 'preparando' },
+    { ...baseOrder, id: 'o_pronto', status: 'pronto' },
+    { ...baseOrder, id: 'o_canc', status: 'cancelado' },
+    {
+      ...baseOrder,
+      id: 'o_entregue_criado_ontem',
+      totalAmount: 35,
+      totalCost: 10,
+      status: 'entregue',
+      createdAt: '2026-10-15T18:00:00.000Z',
+      updatedAt: `${todayStr}T15:00:00.000Z`,
+      deliveredAt: `${todayStr}T15:00:00.000Z`,
+    },
+  ];
+
+  const metrics = calculateDailyMetrics(orders, [sampleProduct], todayStr);
+  assert.equal(metrics.todayOrdersCount, 1);
+  assert.equal(metrics.todayRevenue, 35);
+  assert.equal(metrics.todayProfit, 25);
+
+  const report = generateSalesReport(orders, todayStr, todayStr);
+  assert.equal(report.totalOrders, 1);
+  assert.equal(report.totalRevenue, 35);
+});
+
+test('FUSO HORÁRIO BRASÍLIA (America/Sao_Paulo): pedido entregue às 22:30 BRT (01:30Z do dia seguinte) contabiliza no dia local correto', () => {
+  // 2026-10-16T01:30:00.000Z corresponde a 2026-10-15 22:30 em Brasília (UTC-3)
+  const lateNightUtc = '2026-10-16T01:30:00.000Z';
+  assert.equal(getBusinessDateStr(lateNightUtc), '2026-10-15');
+
+  const lateOrder: Order = {
+    id: 'o_noite',
+    orderNumber: 3009,
+    customerName: 'Cliente Noturno',
+    tableOrTakeaway: 'Balcão',
+    items: [],
+    totalAmount: 42,
+    totalCost: 12,
+    status: 'entregue',
+    paymentMethod: 'PIX',
+    stockDeducted: true,
+    createdAt: lateNightUtc,
+    updatedAt: lateNightUtc,
+    deliveredAt: lateNightUtc,
+  };
+
+  const metricsOct15 = calculateDailyMetrics([lateOrder], [sampleProduct], '2026-10-15');
+  const metricsOct16 = calculateDailyMetrics([lateOrder], [sampleProduct], '2026-10-16');
+
+  assert.equal(metricsOct15.todayOrdersCount, 1);
+  assert.equal(metricsOct15.todayRevenue, 42);
+  assert.equal(metricsOct16.todayOrdersCount, 0);
+  assert.equal(metricsOct16.todayRevenue, 0);
+});
+
+test('ESTORNO DE ESTOQUE: cancelar pedido devolve as quantidades ao estoque e registra auditoria', () => {
+  const products: Product[] = [
+    { ...sampleProduct, id: 'p_pao', name: 'Pão de Queijo', stockQuantity: 47 },
+  ];
+  const order: Order = {
+    id: 'ord_cancel_1',
+    orderNumber: 3010,
+    customerName: 'Cliente Cancelado',
+    tableOrTakeaway: 'Mesa 03',
+    items: [
+      {
+        productId: 'p_pao',
+        productName: 'Pão de Queijo',
+        unitPrice: 7.5,
+        costPrice: 2.3,
+        quantity: 3,
+        subtotal: 22.5,
+      },
+    ],
+    totalAmount: 22.5,
+    totalCost: 6.9,
+    status: 'cancelado',
+    paymentMethod: 'PIX',
+    stockDeducted: true,
+    createdAt: '2026-10-16T14:00:00.000Z',
+    updatedAt: '2026-10-16T14:05:00.000Z',
+  };
+
+  const { updatedProducts, updatedOrder, auditLogs } = restoreStockForCanceledOrder(
+    order,
+    products,
+    mockAdmin
+  );
+
+  assert.equal(updatedOrder.stockDeducted, false);
+  assert.equal(updatedProducts[0].stockQuantity, 50);
+  assert.equal(auditLogs.length, 1);
+  assert.match(auditLogs[0].details, /Estorno automático de estoque/);
+});
+
 

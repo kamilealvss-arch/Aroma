@@ -5,10 +5,110 @@ const MIME_EXTENSION_MAP: Record<string, string> = {
   'image/jpg': 'jpg',
 };
 
-let bucketCreationAttempted = false;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+class ImageValidationError extends Error {
+  public readonly statusCode = 400;
+  constructor(message: string) {
+    super(message);
+    this.name = 'ImageValidationError';
+  }
+}
+
+let bucketEnsured = false;
 
 export function isSupabaseStorageConfigured(): boolean {
   return Boolean(process.env.SUPABASE_URL?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
+}
+
+/**
+ * Valida magic bytes para garantir que o conteúdo decodificado corresponde a PNG, JPEG ou WebP.
+ * Bloqueia uploads mascarados (ex.: SVG/HTML renomeado para image/png).
+ */
+function hasValidImageMagicBytes(bytes: Uint8Array, mimeType: string): boolean {
+  if (bytes.length < 12) return false;
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (mimeType === 'image/png') {
+    return (
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47
+    );
+  }
+
+  // JPEG: FF D8 FF
+  if (mimeType === 'image/jpeg' || mimeType === 'image/jpg') {
+    return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+
+  // WebP: "RIFF" .... "WEBP"
+  if (mimeType === 'image/webp') {
+    return (
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x45 &&
+      bytes[10] === 0x42 &&
+      bytes[11] === 0x50
+    );
+  }
+
+  return false;
+}
+
+/**
+ * Valida URLs de imagem (http/https, caminho relativo ou data:image segura em PNG/JPEG/WebP).
+ * Bloqueia explicitamente SVG (Stored XSS), javascript:, data:text/html etc.
+ */
+export function validateSafeImageUrl(url: string | undefined, fieldName: string): string | undefined {
+  if (url === undefined || url === null) return undefined;
+  const trimmed = String(url).trim();
+  if (trimmed === '') return '';
+
+  if (trimmed.startsWith('data:')) {
+    const commaIdx = trimmed.indexOf(',');
+    if (commaIdx === -1) {
+      throw new ImageValidationError(`Formato de imagem inválido em ${fieldName}.`);
+    }
+    const header = trimmed.slice(5, commaIdx).toLowerCase();
+    if (!header.includes(';base64')) {
+      throw new ImageValidationError(`Apenas imagens Base64 são permitidas em ${fieldName}.`);
+    }
+    const mimeType = header.split(';')[0] || '';
+    if (!MIME_EXTENSION_MAP[mimeType]) {
+      throw new ImageValidationError(
+        `Tipo de imagem não permitido em ${fieldName} (${mimeType}). Use PNG, JPEG ou WebP.`
+      );
+    }
+    const base64Data = trimmed.slice(commaIdx + 1);
+    const buffer = Buffer.from(base64Data, 'base64');
+    if (buffer.length === 0 || buffer.length > MAX_IMAGE_BYTES) {
+      throw new ImageValidationError(`A imagem em ${fieldName} excede o limite de 5 MB ou está vazia.`);
+    }
+    if (!hasValidImageMagicBytes(new Uint8Array(buffer), mimeType)) {
+      throw new ImageValidationError(`O arquivo enviado em ${fieldName} não corresponde a uma imagem ${mimeType} válida.`);
+    }
+    return trimmed;
+  }
+
+  if (trimmed.startsWith('/')) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      throw new ImageValidationError(`Protocolo de URL não permitido em ${fieldName}.`);
+    }
+    return trimmed;
+  } catch (err) {
+    if (err instanceof ImageValidationError) throw err;
+    throw new ImageValidationError(`URL de imagem inválida em ${fieldName}.`);
+  }
 }
 
 function getStorageConfig() {
@@ -32,8 +132,7 @@ function buildAuthHeaders(serviceKey: string): Record<string, string> {
 }
 
 async function ensurePublicBucket(supabaseUrl: string, serviceKey: string, bucket: string): Promise<boolean> {
-  if (bucketCreationAttempted) return false;
-  bucketCreationAttempted = true;
+  if (bucketEnsured) return true;
 
   try {
     const res = await fetch(`${supabaseUrl}/storage/v1/bucket`, {
@@ -46,9 +145,15 @@ async function ensurePublicBucket(supabaseUrl: string, serviceKey: string, bucke
         id: bucket,
         name: bucket,
         public: true,
+        allowed_mime_types: ['image/png', 'image/jpeg', 'image/webp'],
+        file_size_limit: MAX_IMAGE_BYTES,
       }),
     });
-    return res.ok || res.status === 409;
+    if (res.ok || res.status === 409) {
+      bucketEnsured = true;
+      return true;
+    }
+    return false;
   } catch (err: any) {
     console.warn('⚠️  Supabase Storage: falha ao criar bucket:', err?.message || err);
     return false;
@@ -79,24 +184,28 @@ export async function uploadDataUrlIfConfigured(
   dataUrl: string | undefined,
   filePrefix: string
 ): Promise<string | undefined> {
-  if (!dataUrl || !dataUrl.startsWith('data:image/') || !isSupabaseStorageConfigured()) {
+  if (!dataUrl || !dataUrl.startsWith('data:')) {
+    return dataUrl;
+  }
+
+  // Sempre valida MIME allowlist, tamanho e magic bytes mesmo sem Supabase Storage
+  validateSafeImageUrl(dataUrl, filePrefix);
+
+  if (!isSupabaseStorageConfigured()) {
     return dataUrl;
   }
 
   const commaIdx = dataUrl.indexOf(',');
-  if (commaIdx === -1) return dataUrl;
-
   const header = dataUrl.slice(5, commaIdx);
-  if (!header.includes(';base64')) return dataUrl;
+  const mimeType = (header.split(';')[0] || '').toLowerCase();
+  const ext = MIME_EXTENSION_MAP[mimeType];
+  if (!ext) {
+    throw new Error(`Tipo de imagem não suportado: ${mimeType}`);
+  }
 
-  const mimeType = (header.split(';')[0] || 'image/png').toLowerCase();
   const base64Data = dataUrl.slice(commaIdx + 1);
-  if (!base64Data) return dataUrl;
-
-  const ext = MIME_EXTENSION_MAP[mimeType] || 'bin';
   const safePrefix = filePrefix.replace(/[^a-zA-Z0-9_-]/g, '_') || 'img';
   const objectPath = `${safePrefix}-${Date.now()}.${ext}`;
-
   const { supabaseUrl, serviceKey, bucket } = getStorageConfig();
 
   try {
@@ -108,7 +217,7 @@ export async function uploadDataUrlIfConfigured(
     if (!res.ok) {
       const errorText = await res.text().catch(() => '');
       const shouldCreateBucket =
-        !bucketCreationAttempted &&
+        !bucketEnsured &&
         (res.status === 400 || res.status === 404 || errorText.toLowerCase().includes('bucket not found'));
 
       if (shouldCreateBucket) {
@@ -116,7 +225,7 @@ export async function uploadDataUrlIfConfigured(
         if (created) {
           res = await putObjectToStorage(supabaseUrl, serviceKey, bucket, objectPath, mimeType, bytes);
         }
-      } else if (!res.ok) {
+      } else {
         console.warn(`⚠️  Supabase Storage upload falhou (${res.status}): ${errorText.slice(0, 180)}`);
         return dataUrl;
       }
@@ -128,6 +237,7 @@ export async function uploadDataUrlIfConfigured(
       return dataUrl;
     }
 
+    bucketEnsured = true;
     return `${supabaseUrl}/storage/v1/object/public/${bucket}/${objectPath}`;
   } catch (err: any) {
     console.warn('⚠️  Erro ao enviar imagem para Supabase Storage (usando fallback Base64):', err?.message || err);
@@ -140,12 +250,18 @@ export async function processProductImagesForStorage<
 >(payload: T, productIdHint: string): Promise<T> {
   const copy: T = { ...payload };
 
-  if (typeof copy.imageUrl === 'string' && copy.imageUrl.startsWith('data:image/')) {
-    copy.imageUrl = await uploadDataUrlIfConfigured(copy.imageUrl, `${productIdHint}-main`);
+  if (typeof copy.imageUrl === 'string') {
+    validateSafeImageUrl(copy.imageUrl, 'imageUrl');
+    if (copy.imageUrl.startsWith('data:')) {
+      copy.imageUrl = await uploadDataUrlIfConfigured(copy.imageUrl, `${productIdHint}-main`);
+    }
   }
 
-  if (typeof copy.cutoutImageUrl === 'string' && copy.cutoutImageUrl.startsWith('data:image/')) {
-    copy.cutoutImageUrl = await uploadDataUrlIfConfigured(copy.cutoutImageUrl, `${productIdHint}-cutout`);
+  if (typeof copy.cutoutImageUrl === 'string') {
+    validateSafeImageUrl(copy.cutoutImageUrl, 'cutoutImageUrl');
+    if (copy.cutoutImageUrl.startsWith('data:')) {
+      copy.cutoutImageUrl = await uploadDataUrlIfConfigured(copy.cutoutImageUrl, `${productIdHint}-cutout`);
+    }
   }
 
   return copy;
