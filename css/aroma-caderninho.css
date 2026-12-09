@@ -1,0 +1,233 @@
+/* ==========================================================================
+   INTEGRAÇÃO DO CARDÁPIO AROMA V1 NO CADERNINHO INTERATIVO 3D
+   Escala pixel-perfect das páginas A4 (794x1123) nas folhas 3D (1:1.414)
+   ========================================================================== */
+
+@font-face {
+  font-family: "Amarego";
+  src: url("../cardapios-aroma/assets/Amarego.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Fundo e palco harmonizados com a paleta Aroma (mantendo estrutura do caderninho) */
+body {
+  background-color: #241318;
+}
+
+#flordemim-rascunho {
+  background-color: #241318;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(130, 11, 40, 0.28) 0%, rgba(22, 12, 16, 0.88) 76%),
+    url("https://flordeminers.com/wp-content/uploads/2026/11/fdm-otim-fundo-abstrato-1000.webp");
+}
+
+#flordemim-rascunho.caderninho-only {
+  padding: 8px 16px 12px;
+  justify-content: flex-start;
+}
+
+/* Caderninho bem grande, preenchendo a tela com conforto (sem abas laterais) */
+#flordemim-rascunho.caderninho-only .planner-stage {
+  --W: min(47vw, calc((100vh - 118px) / 1.41436), 660px);
+  --H: calc(var(--W) * 1.41436);
+  --tabw: 0px;
+  padding: 0;
+  margin: auto;
+}
+
+/* Espiral central metálica DOURADA */
+#flordemim-rascunho.caderninho-only .spiral {
+  left: calc(50% - 14px);
+  top: 1.5%;
+  height: 97%;
+  width: 28px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 6px,
+    #7a5414 6px 7.5px,
+    #d4a23d 7.5px 9.2px,
+    #fff3bf 9.2px 11.2px,
+    #dfb04b 11.2px 12.6px,
+    #7a5414 12.6px 14px,
+    transparent 14px 21px
+  );
+  border-radius: 14px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.48));
+  opacity: 0.98;
+}
+
+/* Esconde abas mobile já que os filtros foram removidos */
+#flordemim-rascunho .tabbar {
+  display: none !important;
+}
+
+/* Garante que o CSS do estúdio V1 não quebre a rolagem/layout do caderninho */
+html,
+body {
+  width: auto;
+  height: auto;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Cada face 3D recebe um container escalado 1:1 da página A4 (794x1123) */
+#flordemim-rascunho .face.aroma-face {
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+}
+
+#flordemim-rascunho .aroma-face-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+#flordemim-rascunho .aroma-face-clip .menu-page {
+  width: 794px;
+  height: 1123px;
+  min-width: 794px;
+  min-height: 1123px;
+  max-width: 794px;
+  max-height: 1123px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(var(--aroma-scale, 0.5));
+  transform-origin: top left;
+  box-shadow: none;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+/* Isola 100% a tipografia e proporções do cardápio V1 contra estilos do #flordemim-rascunho */
+#flordemim-rascunho .aroma-face-clip .menu-page {
+  font-family: var(--font-sans);
+  line-height: 1.25;
+}
+
+#flordemim-rascunho .menu-page h1,
+#flordemim-rascunho .menu-page h2,
+#flordemim-rascunho .menu-page h3 {
+  font-family: var(--font-heading);
+  color: inherit;
+  margin: 0;
+  line-height: 1.08;
+}
+
+#flordemim-rascunho .menu-page p {
+  margin: 0;
+}
+
+#flordemim-rascunho .menu-page img {
+  max-width: none;
+  display: inline-block;
+}
+
+/* Proporção refinada das escritas de descrição no caderninho ampliado */
+#flordemim-rascunho .menu-page .v1-group-title {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+#flordemim-rascunho .menu-page .v1-item {
+  margin-bottom: 13px;
+}
+
+#flordemim-rascunho .menu-page .v1-item-name {
+  font-size: 24px;
+  line-height: 1.12;
+}
+
+#flordemim-rascunho .menu-page .v1-item-num {
+  font-size: 13px;
+}
+
+#flordemim-rascunho .menu-page .v1-item-price {
+  font-size: 19.5px;
+}
+
+#flordemim-rascunho .menu-page .v1-item-sizes-row {
+  font-size: 13px;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+#flordemim-rascunho .menu-page .v1-item-desc {
+  font-size: 14.5px;
+  line-height: 1.32;
+  font-weight: 400;
+  opacity: 0.92;
+  margin-top: 3px;
+}
+
+#flordemim-rascunho .menu-page .v1-menu-list.density-7 .v1-item {
+  margin-bottom: 9px;
+}
+
+#flordemim-rascunho .menu-page .v1-menu-list.density-7 .v1-item-desc {
+  font-size: 14px;
+  line-height: 1.28;
+}
+
+/* Contra-capa traseira listrada fechando o caderninho */
+#flordemim-rascunho .v1-back-stripes {
+  background: repeating-linear-gradient(
+    90deg,
+    #6d0821 0px,
+    #6d0821 36px,
+    #7e8b60 36px,
+    #7e8b60 72px
+  );
+  background-position: center center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#flordemim-rascunho .v1-back-seal {
+  background: #f6efdd;
+  border: 2.5px solid #780a24;
+  box-shadow: 0 0 0 8px #f6efdd, 0 14px 30px rgba(30, 4, 12, 0.35);
+  border-radius: 50%;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* Botões inferiores e topo compactos para dar ainda mais espaço ao caderninho */
+#flordemim-rascunho .caderninho-topbar {
+  padding: 8px 16px 2px;
+}
+
+#flordemim-rascunho .planner-hint {
+  color: #f6efdd;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 18px;
+  margin: 2px 0 10px;
+  min-height: 24px;
+}
+
+#flordemim-rascunho .nav {
+  margin-top: 14px;
+}
+
+#flordemim-rascunho .nav button {
+  background: rgba(130, 11, 40, 0.85);
+  color: #f6efdd;
+  border: 1px solid rgba(223, 194, 154, 0.35);
+}
+
+#flordemim-rascunho .nav button:hover:not(:disabled) {
+  background: #7e8b60;
+  color: #fff;
+}

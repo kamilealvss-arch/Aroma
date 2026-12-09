@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aroma • Caderninho Interativo 3D</title>
+  <link rel="icon" type="image/png" href="cardapios-aroma/assets/logo.png">
+
+  <!-- Fontes Google: Planner + Cardápio Aroma -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <!-- Estilos: Cardápio V1 base -> Caderninho 3D & Mural -> Integração Aroma 3D -->
+  <link rel="stylesheet" href="cardapios-aroma/styles.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/mural.css">
+  <link rel="stylesheet" href="css/aroma-caderninho.css">
+</head>
+<body>
+
+<main id="flordemim-rascunho" class="caderninho-only">
+  <!-- Botão superior para abrir o Mural de Recados -->
+  <header class="caderninho-topbar">
+    <button id="btnOpenMural" class="mural-pill-btn" aria-label="Abrir mural de recados">
+      <span class="mural-pin">📌</span>
+      <span class="mural-text">mural de recados</span>
+      <span class="mural-sparkle">✦</span>
+    </button>
+  </header>
+
+  <section class="planner-stage" aria-label="Caderninho Interativo Aroma">
+    <!-- Dica no topo do caderninho -->
+    <p class="planner-hint" id="fdmHint">clique pra folhear o cardápio Aroma ✦</p>
+
+    <!-- O Livro 3D (10 folhas físicas = Capa + 9 lâminas Imagens/Descrições + Contra-capa) -->
+    <div class="bookwrap">
+      <div class="book closed" id="fdmBook">
+        <div class="book-in" id="fdmBookIn">
+          <!-- Populado automaticamente por js/aroma-book.js com as 20 páginas da Aroma V1 -->
+        </div>
+      </div>
+
+      <!-- Abas no Mobile -->
+      <div class="tabbar" id="fdmTabbar"></div>
+    </div>
+
+    <!-- Botões de Controle Inferiores -->
+    <div class="nav">
+      <button id="fdmPrev" disabled>‹ voltar</button>
+      <button id="fdmNext">virar ›</button>
+      <button id="fdmClose">fechar cardápio</button>
+    </div>
+  </section>
+</main>
+
+  <!-- Scripts: Dados e Páginas Aroma V1 primeiro, depois o Motor 3D do Caderninho -->
+  <script src="cardapios-aroma/data.js"></script>
+  <script src="js/aroma-book.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/mural.js"></script>
+  <script src="js/cursor.js"></script>
+</body>
+</html>

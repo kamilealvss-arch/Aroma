@@ -1,0 +1,1053 @@
+/* ==========================================================================
+   AROMA — CARDÁPIO EDITORIAL VINHO & ROSÉ
+   Identidade Oficial: #820b28 (Vinho), #f6e7ea (Rosé), #dfc29a (Dourado),
+   #924529 (Terracota), #fbf7ee (Creme), #2B1810 (Espresso)
+   Fonte da Marca (AROMA na capa + palavras inferiores em MAIÚSCULAS): Amarego.otf
+   Títulos de seção: Playfair Display | Corpo grande e super legível
+   ========================================================================== */
+
+@font-face {
+  font-family: "Amarego";
+  src: url("./assets/Amarego.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --aroma-burgundy: #820b28;
+  --aroma-burgundy-dark: #680820;
+  --aroma-blush: #f6e7ea;
+  --aroma-blush-soft: #faf0f2;
+  --aroma-terracotta: #924529;
+  --aroma-caramel: #c58d59;
+  --aroma-gold: #dfc29a;
+  --aroma-sage: #7e8b60;
+  --aroma-sage-light: #93a372;
+  --aroma-sage-deep: #626d4a;
+  --aroma-cream: #fbf7ee;
+  --aroma-espresso: #2b1810;
+  --aroma-muted: #6c5a52;
+
+  /* Tipografia */
+  --font-amarego: "Amarego", "Playfair Display", Georgia, serif;
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-script: "Pinyon Script", "Cormorant Garamond", cursive;
+
+  /* Geometria A4 fixa (96 DPI exatos: 210mm x 297mm) */
+  --page-w: 794px;
+  --page-h: 1123px;
+  --spread-gap: 24px;
+
+  /* UI Chrome */
+  --ui-border: rgba(251, 247, 238, 0.12);
+  --ui-text: #fbf7ee;
+  --ui-muted: #c7b8b3;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* REGRA RÍGIDA: ZERO ROLAGEM NA JANELA DO CARDÁPIO */
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #2b181f 0%, #150e10 75%);
+  color: var(--ui-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.studio-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   BARRA SUPERIOR LIMPA
+   ========================================================================== */
+.studio-topbar {
+  height: 54px;
+  flex: 0 0 54px;
+  width: 100%;
+  background: rgba(24, 15, 18, 0.92);
+  border-bottom: 1px solid var(--ui-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  gap: 12px;
+  backdrop-filter: blur(12px);
+  z-index: 20;
+  overflow: hidden;
+}
+
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.studio-brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--aroma-burgundy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(130, 11, 40, 0.45);
+}
+
+.studio-brand-mark img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.studio-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+}
+
+.studio-brand-title {
+  font-family: var(--font-amarego);
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  color: var(--aroma-cream);
+}
+
+.studio-brand-sub {
+  font-size: 9.5px;
+  color: var(--aroma-gold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.topbar-center-info {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--aroma-gold);
+  background: rgba(130, 11, 40, 0.28);
+  border: 1px solid rgba(223, 194, 154, 0.22);
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.view-toggle {
+  display: flex;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--ui-border);
+  border-radius: 9px;
+  padding: 3px;
+}
+
+.view-btn {
+  border: none;
+  background: transparent;
+  color: var(--ui-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.18s ease;
+  white-space: nowrap;
+}
+
+.view-btn.active {
+  background: var(--aroma-cream);
+  color: var(--aroma-espresso);
+}
+
+.print-btn {
+  border: 1px solid rgba(223, 194, 154, 0.35);
+  background: linear-gradient(135deg, #924529, #820b28);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  white-space: nowrap;
+}
+
+.print-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   PALCO CENTRAL SEM ROLAGEM
+   ========================================================================== */
+.studio-stage {
+  flex: 1 1 auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px 54px;
+}
+
+.stage-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 247, 238, 0.2);
+  background: rgba(24, 15, 18, 0.72);
+  color: var(--aroma-cream);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  z-index: 15;
+  backdrop-filter: blur(8px);
+}
+
+.stage-nav-arrow:hover:not(:disabled) {
+  background: var(--aroma-burgundy);
+  border-color: var(--aroma-gold);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.stage-nav-arrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.stage-nav-arrow.prev { left: 12px; }
+.stage-nav-arrow.next { right: 12px; }
+
+.viewport-scaler {
+  transform-origin: center center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.spread-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spread-gap);
+}
+
+/* PÁGINA A4 FIXA — ESTRITAMENTE SEM OVERFLOW/ROLAGEM */
+.menu-page {
+  width: var(--page-w);
+  height: var(--page-h);
+  min-width: var(--page-w);
+  min-height: var(--page-h);
+  max-width: var(--page-w);
+  max-height: var(--page-h);
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   BARRA INFERIOR DE PAGINAÇÃO (10 LÂMINAS COMPACTAS)
+   ========================================================================== */
+.studio-bottombar {
+  height: 46px;
+  flex: 0 0 46px;
+  width: 100%;
+  background: rgba(24, 15, 18, 0.92);
+  border-top: 1px solid var(--ui-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 8px;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.pager-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pager-pill {
+  border: 1px solid rgba(251, 247, 238, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ui-muted);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.pager-pill:hover {
+  color: #fff;
+  border-color: rgba(223, 194, 154, 0.45);
+}
+
+.pager-pill.active {
+  background: var(--aroma-cream);
+  color: var(--aroma-burgundy);
+  border-color: var(--aroma-cream);
+  font-weight: 700;
+}
+
+.pager-meta {
+  font-size: 10.5px;
+  color: var(--ui-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1120px) {
+  .topbar-center-info {
+    display: none;
+  }
+  .pager-meta {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   IMAGENS DE PRODUTO
+   ========================================================================== */
+.prod-img-cutout {
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(43, 24, 16, 0.2));
+}
+
+.prod-img-photo {
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 10px 16px rgba(43, 24, 16, 0.2);
+}
+
+/* ==========================================================================
+   CARDÁPIO EDITORIAL VINHO & ROSÉ — TIPOGRAFIA AMPLIADA E SUPER LEGÍVEL
+   ========================================================================== */
+.v1-page {
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+}
+
+.v1-page.v1-light {
+  padding: 0;
+  background: linear-gradient(160deg, #faf0f2 0%, #f5e4e7 100%);
+  color: var(--aroma-burgundy);
+}
+
+.v1-page.v1-dark {
+  padding: 18px;
+  background: var(--aroma-sage);
+  color: var(--aroma-cream);
+}
+
+.v1-frame {
+  flex: 1;
+  border: none;
+  padding: 24px 32px 18px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.v1-light .v1-frame {
+  background: transparent;
+  padding: 38px 46px 26px;
+}
+
+.v1-dark .v1-frame {
+  background: linear-gradient(160deg, #8b0d2c 0%, #750923 100%);
+}
+
+.v1-page-num {
+  position: absolute;
+  top: 13px;
+  left: 18px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+.v1-light .v1-page-num {
+  top: 22px;
+  left: 26px;
+}
+
+/* CABEÇALHO EDITORIAL — Playfair Display clássica e nítida */
+.v1-header {
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+.v1-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.v1-script-sub {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  margin: 5px 0 4px;
+  opacity: 0.88;
+}
+
+.v1-dark .v1-script-sub {
+  color: var(--aroma-gold);
+}
+
+.v1-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: 0.04em;
+  line-height: 1.06;
+  text-transform: uppercase;
+}
+
+.v1-divider-line {
+  width: 78px;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.38;
+  margin: 9px auto 0;
+}
+
+/* ==========================================================================
+   GALERIA DE IMAGENS (PÁGINA ESQUERDA — 2 COLUNAS ESPAÇOSAS E GRANDES!)
+   ========================================================================== */
+.v1-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 24px;
+  flex: 1;
+  align-content: center;
+  position: relative;
+  z-index: 2;
+  padding-bottom: 84px;
+}
+
+.v1-gallery-grid.grid-4 {
+  gap: 36px 26px;
+  align-content: center;
+  padding-top: 0;
+}
+
+.v1-gallery-grid.grid-4 .v1-photo-wrap {
+  width: 236px;
+  height: 236px;
+  margin-bottom: 12px;
+}
+
+.v1-gallery-grid.grid-4 .v1-photo-halo {
+  width: 206px;
+  height: 206px;
+}
+
+.v1-gallery-grid.grid-4 .v1-photo-wrap img {
+  width: 224px;
+  height: 224px;
+}
+
+.v1-gallery-grid.grid-8 {
+  gap: 10px 20px;
+}
+
+.v1-photo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px;
+}
+
+/* Tamanho padrão (4, 5 ou 6 itens) */
+.v1-photo-wrap {
+  width: 172px;
+  height: 172px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.v1-photo-halo {
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: rgba(126, 139, 96, 0.08);
+  border: 1.5px dashed rgba(126, 139, 96, 0.45);
+}
+
+.v1-photo-wrap img {
+  width: 162px;
+  height: 162px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Grid de 7 itens (2x4 — Folhados: fotos levemente mais compactas, textos padronizados) */
+.v1-gallery-grid.grid-8 .v1-photo-wrap {
+  width: 126px;
+  height: 126px;
+  margin-bottom: 4px;
+}
+.v1-gallery-grid.grid-8 .v1-photo-halo {
+  width: 108px;
+  height: 108px;
+}
+.v1-gallery-grid.grid-8 .v1-photo-wrap img {
+  width: 118px;
+  height: 118px;
+}
+
+.v1-num-badge {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--aroma-burgundy);
+  color: var(--aroma-cream);
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+/* NOMES E PREÇOS PADRONIZADOS EM TODAS AS LÂMINAS */
+.v1-photo-name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--aroma-espresso);
+  max-width: 290px;
+}
+
+.v1-photo-price {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--aroma-burgundy);
+  margin-top: 3px;
+}
+
+.v1-editorial-filler {
+  border: none;
+  background: transparent;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.v1-filler-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--aroma-terracotta);
+}
+
+.v1-filler-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.32;
+  color: var(--aroma-espresso);
+}
+
+/* ==========================================================================
+   LISTA DE DESCRIÇÕES (PÁGINA DIREITA — 100% PADRONIZADA EM TODAS AS FOLHAS!)
+   ========================================================================== */
+.v1-menu-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 18px;
+  position: relative;
+  z-index: 2;
+  padding-bottom: 84px;
+}
+
+.v1-group-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--aroma-gold);
+  border-bottom: 1.5px solid rgba(223, 194, 154, 0.45);
+  padding-bottom: 5px;
+  margin-bottom: 12px;
+}
+
+.v1-item {
+  margin-bottom: 14px;
+}
+
+.v1-item:last-child {
+  margin-bottom: 0;
+}
+
+.v1-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.v1-item-name {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--aroma-cream);
+  line-height: 1.12;
+}
+
+.v1-item-num {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--aroma-gold);
+  margin-right: 9px;
+}
+
+.v1-item-price {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--aroma-gold);
+  white-space: nowrap;
+}
+
+.v1-item-sizes-row {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--aroma-gold);
+  opacity: 0.94;
+  padding-left: 30px;
+  margin-top: 2px;
+}
+
+.v1-item-desc {
+  color: #fbf7ee;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 500;
+  margin-top: 3px;
+  padding-left: 30px;
+}
+
+/* Apenas espaçamento vertical levemente ajustado na folha de 7 itens (mesmos tamanhos de fonte!) */
+.v1-menu-list.density-7 {
+  gap: 12px;
+}
+.v1-menu-list.density-7 .v1-group-title {
+  margin-bottom: 9px;
+}
+.v1-menu-list.density-7 .v1-item {
+  margin-bottom: 10px;
+}
+.v1-menu-list.density-7 .v1-item-desc {
+  line-height: 1.28;
+}
+
+/* ÍCONES ILUSTRADOS — POSIÇÃO E TAMANHO PERSONALIZADOS POR PÁGINA */
+.v1-corner-icon {
+  position: absolute;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.94;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Pág. 02 — Cafés (canto inferior direito, grande) */
+.v1-corner-icon.icon-01 {
+  bottom: 94px;
+  right: 22px;
+  width: 245px;
+  height: auto;
+}
+
+/* Pág. 04 — Matcha (canto inferior direito, braços saindo da borda direita) */
+.v1-corner-icon.icon-02 {
+  bottom: 90px;
+  right: 0;
+  width: 255px;
+  height: auto;
+}
+
+/* Pág. 06 — Folhados (canto inferior esquerdo) */
+.v1-corner-icon.icon-03 {
+  bottom: 48px;
+  left: 4px;
+  width: 246px;
+  height: auto;
+}
+
+/* Pág. 08 — Salgados (canto inferior esquerdo, grande) */
+.v1-corner-icon.icon-04 {
+  bottom: 106px;
+  left: 26px;
+  width: 240px;
+  height: auto;
+}
+
+/* Pág. 10 — Bolos (centralizado grande acima de "Bolos") */
+.v1-corner-icon.icon-05 {
+  bottom: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 295px;
+  height: auto;
+}
+
+/* Pág. 12 — Donuts & Roll (canto inferior direito, grande) */
+.v1-corner-icon.icon-06 {
+  bottom: 72px;
+  right: 16px;
+  width: 235px;
+  height: auto;
+}
+
+/* Pág. 14 — Cookies (centralizado grande acima de "Cookies") */
+.v1-corner-icon.icon-07 {
+  bottom: 118px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 235px;
+  width: auto;
+}
+
+/* Pág. 16 — Sucos (centralizado grande acima de "Sucos") */
+.v1-corner-icon.icon-08 {
+  bottom: 152px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: auto;
+}
+
+/* Pág. 18 — Chás (centralizado grande acima de "Bebidas") */
+.v1-corner-icon.icon-09 {
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 300px;
+  height: auto;
+}
+
+/* MARCA AROMA NA CAPA — FONTE OFICIAL AMAREGO (Inicial Maiúscula, igual ao site) */
+.v1-cover-brand {
+  font-family: var(--font-amarego);
+  font-weight: 400;
+  font-size: 64px;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-transform: none;
+}
+
+/* PALAVRA INFERIOR COM A FONTE OFICIAL AMAREGO (Primeira Letra Maiúscula — 100% legível!) */
+.v1-bleed-brand {
+  position: absolute;
+  bottom: -6px;
+  left: 14px;
+  right: 14px;
+  text-align: center;
+  font-family: var(--font-amarego);
+  font-size: 94px;
+  line-height: 0.96;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  pointer-events: none;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.v1-bleed-brand.size-lg {
+  font-size: 106px;
+}
+
+.v1-bleed-brand.size-sm {
+  font-size: 80px;
+}
+
+.v1-light .v1-bleed-brand {
+  color: var(--aroma-burgundy);
+  opacity: 0.94;
+}
+
+.v1-dark .v1-bleed-brand {
+  color: var(--aroma-cream);
+  opacity: 0.94;
+}
+
+/* CAPA & CONTRA-CAPA */
+.v1-cover-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding-bottom: 84px;
+  position: relative;
+  z-index: 2;
+}
+
+.v1-cover-logo {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+}
+
+.v1-dark .v1-cover-logo {
+  filter: brightness(0) invert(1);
+}
+
+.v1-cover-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 25px;
+  max-width: 500px;
+  line-height: 1.45;
+  color: var(--aroma-espresso);
+  margin-top: 8px;
+}
+
+.v1-cover-address {
+  margin-top: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.9;
+}
+
+.v1-cover-index {
+  width: 88%;
+  margin-top: 10px;
+  border-top: 1px solid rgba(223, 194, 154, 0.45);
+  border-bottom: 1px solid rgba(223, 194, 154, 0.45);
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v1-cover-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* NOVA CAPA V1 — MEDALHÃO ONDULADO SOBRE LISTRAS VINHO & VERDE AROMA */
+.v1-medallion-cover {
+  background: repeating-linear-gradient(
+    90deg,
+    #6d0821 0px,
+    #6d0821 36px,
+    #7e8b60 36px,
+    #7e8b60 72px
+  );
+  background-position: center center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.v1-medallion-wrap {
+  position: relative;
+  width: 718px;
+  height: 1032px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v1-medallion-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 16px 32px rgba(40, 4, 14, 0.3));
+}
+
+.v1-medallion-inner {
+  position: relative;
+  z-index: 3;
+  width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  color: #780a24;
+}
+
+.v1-medallion-sub {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  color: #626d4a;
+  text-align: center;
+}
+
+.v1-medallion-logo {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  filter: brightness(0) saturate(100%) invert(11%) sepia(67%) saturate(4650%) hue-rotate(335deg) brightness(86%) contrast(106%);
+}
+
+.v1-medallion-word {
+  font-family: var(--font-amarego);
+  font-size: 98px;
+  line-height: 0.92;
+  color: #780a24;
+  text-align: center;
+  padding-right: 8px;
+}
+
+.v1-medallion-divider {
+  width: 96px;
+  height: 2px;
+  background: #7e8b60;
+  margin: 4px auto;
+}
+
+.v1-medallion-quote {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.4;
+  color: #46101d;
+  max-width: 380px;
+  margin: 6px auto 0;
+  text-align: center;
+}
+
+/* ==========================================================================
+   MODO IMPRESSÃO / EXPORTAR PDF (TODAS AS 20 PÁGINAS EM A4 EXATO)
+   ========================================================================== */
+.print-deck {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .studio-shell {
+    display: none !important;
+  }
+
+  .print-deck {
+    display: block !important;
+  }
+
+  .print-deck .menu-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-width: 210mm !important;
+    min-height: 297mm !important;
+    max-width: 210mm !important;
+    max-height: 297mm !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-deck .menu-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
