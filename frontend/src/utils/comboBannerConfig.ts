@@ -13,6 +13,9 @@ function normalizeComboName(name: string): string {
 
 export const DEFAULT_COMBO_BANNERS_BY_NAME: Record<string, string> = {
   'combo estrela': '/images/combo-estrela-banner.jpg',
+  'combo cafe da manha': '/images/combo-cafe-da-manha-banner.jpg',
+  'combo cafe da tarde': '/images/combo-aroma-banner.jpg',
+  'combo aroma': '/images/combo-aroma-banner.jpg',
 };
 
 function emitComboBannersUpdated(): void {
