@@ -1146,36 +1146,38 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
                   <div
                     key={cat.id}
                     onClick={() => handleCategorySelect(cat.id)}
-                    className={`rounded-[26px] overflow-hidden border border-stone-200/80 bg-white shadow-xs hover:shadow-md ${cat.borderHover} transition-all duration-200 cursor-pointer flex flex-col justify-between group`}
+                    className="rounded-[26px] overflow-hidden border-[3px] border-[#820b28] bg-white shadow-xs cursor-pointer flex flex-col justify-between"
                   >
                     {cat.imageUrl ? (
                       <>
-                        <div className="relative w-full h-40 overflow-hidden bg-[#f6efdd] shrink-0">
+                        <div className="relative w-full h-40 overflow-hidden bg-white shrink-0">
                           <img
                             src={cat.imageUrl}
                             alt={cat.label}
                             loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover"
                           />
-                          <span className="absolute top-3 right-3 text-[11px] font-bold text-[#820b28] bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full shadow-sm group-hover:bg-[#820b28] group-hover:text-white transition-colors">
+                          <span className="absolute top-3 right-3 text-[11px] font-bold text-[#820b28] bg-white/95 px-2.5 py-1 rounded-full shadow-sm border border-stone-100">
                             {cat.count} {cat.count === 1 ? 'item' : 'itens'}
                           </span>
                         </div>
 
                         <div className="p-5 flex-1 flex flex-col justify-between">
-                          <div className="space-y-1">
-                            <h3 className="font-extrabold text-stone-900 text-base group-hover:text-[#820b28] transition-colors flex items-center justify-between">
-                              <span>{cat.label}</span>
-                              <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-[#820b28]" />
+                          <div className="text-center space-y-1.5">
+                            <h3
+                              className="text-2xl sm:text-[26px] font-normal text-stone-950 leading-tight text-center"
+                              style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
+                            >
+                              {cat.label}
                             </h3>
-                            <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                            <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed text-center">
                               {cat.desc}
                             </p>
                           </div>
 
                           {/* Subcategorias da Categoria no Card */}
                           {cat.subcategories && cat.subcategories.length > 0 && (
-                            <div className="mt-4 pt-3 border-t border-stone-100 flex flex-wrap gap-1.5">
+                            <div className="mt-4 pt-3 border-t border-stone-100 flex flex-wrap justify-center gap-1.5">
                               {cat.subcategories.map((sub: string) => (
                                 <span
                                   key={sub}
@@ -1184,7 +1186,7 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
                                     handleCategorySelect(cat.id);
                                     handleSubcategorySelect(sub);
                                   }}
-                                  className="text-[10.5px] font-semibold text-stone-600 bg-stone-100/90 hover:bg-[#820b28] hover:text-white px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                                  className="text-[10.5px] font-semibold text-stone-600 bg-stone-100/90 px-2.5 py-1 rounded-md cursor-pointer"
                                 >
                                   {sub}
                                 </span>
@@ -1196,23 +1198,25 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
                     ) : (
                       <div className="p-5 flex-1 flex flex-col justify-between">
                         <div>
-                          <div className="flex items-start justify-between">
+                          <div className="relative flex items-center justify-center pt-1">
                             <div
-                              className={`w-12 h-12 rounded-2xl ${cat.circleBg} flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform`}
+                              className={`w-12 h-12 rounded-2xl ${cat.circleBg} flex items-center justify-center text-white shadow-sm`}
                             >
                               <Icon className="w-6 h-6 stroke-[2]" />
                             </div>
-                            <span className="text-[11px] font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full group-hover:bg-[#820b28] group-hover:text-white transition-colors">
+                            <span className="absolute top-0 right-0 text-[11px] font-bold text-[#820b28] bg-stone-100 px-2.5 py-1 rounded-full">
                               {cat.count} {cat.count === 1 ? 'item' : 'itens'}
                             </span>
                           </div>
 
-                          <div className="mt-4 space-y-1">
-                            <h3 className="font-extrabold text-stone-900 text-base group-hover:text-[#820b28] transition-colors flex items-center justify-between">
-                              <span>{cat.label}</span>
-                              <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-[#820b28]" />
+                          <div className="mt-4 text-center space-y-1.5">
+                            <h3
+                              className="text-2xl sm:text-[26px] font-normal text-stone-950 leading-tight text-center"
+                              style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
+                            >
+                              {cat.label}
                             </h3>
-                            <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                            <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed text-center">
                               {cat.desc}
                             </p>
                           </div>
@@ -1220,7 +1224,7 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
 
                         {/* Subcategorias da Categoria no Card */}
                         {cat.subcategories && cat.subcategories.length > 0 && (
-                          <div className="mt-4 pt-3 border-t border-stone-100 flex flex-wrap gap-1.5">
+                          <div className="mt-4 pt-3 border-t border-stone-100 flex flex-wrap justify-center gap-1.5">
                             {cat.subcategories.map((sub: string) => (
                               <span
                                 key={sub}
@@ -1229,7 +1233,7 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
                                   handleCategorySelect(cat.id);
                                   handleSubcategorySelect(sub);
                                 }}
-                                className="text-[10.5px] font-semibold text-stone-600 bg-stone-100/90 hover:bg-[#820b28] hover:text-white px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                                className="text-[10.5px] font-semibold text-stone-600 bg-stone-100/90 px-2.5 py-1 rounded-md cursor-pointer"
                               >
                                 {sub}
                               </span>
