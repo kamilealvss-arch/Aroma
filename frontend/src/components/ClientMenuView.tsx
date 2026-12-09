@@ -39,6 +39,7 @@ import {
   ProductAddonOption,
 } from './ProductDetailModal.tsx';
 import { GourmetCutoutImage } from './GourmetCutoutImage.tsx';
+import { ComboCarouselSection } from './ComboCarouselSection.tsx';
 import {
   getAllSubcategoriesForCategory,
   getStoredWeeklySpecialBannerBg,
@@ -518,7 +519,9 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
   };
 
   // Combos & Brunch disponíveis
-  const comboProducts = activeProducts.filter((p) => p.category === 'Combos & Brunch');
+  const comboProducts = activeProducts.filter(
+    (p) => p.category === 'Combos & Brunch' || p.isCombo
+  );
 
   // Mais pedidos para a Home
   const topFavorites = activeProducts
@@ -1248,72 +1251,13 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
             </div>
           </div>
 
-          {/* 3. SEÇÃO "COMBOS & BRUNCH" */}
+          {/* 3. SEÇÃO "COMBOS & BRUNCH" (CARROSSEL HORIZONTAL GRANDE) */}
           {comboProducts.length > 0 && (
-            <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between border-b border-stone-200/80 pb-3">
-                <div>
-                  <h2
-                    className="text-2xl font-normal text-[#35312F]"
-                    style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
-                  >
-                    Combos & Brunch Especial
-                  </h2>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    Combinações completas com o melhor café, salgado e doce artesanal
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCategorySelect('Combos & Brunch')}
-                  className="text-xs font-bold text-[#820b28] hover:underline cursor-pointer flex items-center space-x-1"
-                >
-                  <span>Explorar Combos</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {comboProducts.map((combo) => (
-                  <div
-                    key={combo.id}
-                    className="bg-white rounded-[30px] p-6 border border-stone-200/90 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col sm:flex-row items-center gap-5 justify-between"
-                  >
-                    <div className="w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
-                      <GourmetCutoutImage
-                        src={combo.cutoutImageUrl || combo.imageUrl}
-                        alt={combo.name}
-                        className="w-full h-full object-contain drop-shadow-md hover:scale-105 transition-transform"
-                      />
-                    </div>
-                    <div className="flex-1 space-y-2 text-center sm:text-left">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#924529] bg-amber-50 px-2.5 py-0.5 rounded-full">
-                        Combo Completo
-                      </span>
-                      <h3 className="font-extrabold text-stone-900 text-lg leading-snug">
-                        {combo.name}
-                      </h3>
-                      <p className="text-xs text-stone-500 line-clamp-2">
-                        {combo.description}
-                      </p>
-                      <div className="pt-2 flex items-center justify-between gap-3">
-                        <span className="text-xl font-black text-stone-950">
-                          {formatCurrencyBRL(combo.price)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenProductDetail(combo)}
-                          className="px-4 py-2 bg-stone-950 hover:bg-[#820b28] text-white rounded-full text-xs font-bold transition flex items-center space-x-1.5 shadow-sm cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Pedir Combo</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ComboCarouselSection
+              combos={comboProducts}
+              onOpenComboDetail={handleOpenProductDetail}
+              onExploreCombos={() => handleCategorySelect('Combos & Brunch')}
+            />
           )}
 
           {/* 4. SEÇÃO "MAIS PEDIDOS DO CAFÉ" */}

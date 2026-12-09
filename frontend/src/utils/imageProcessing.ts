@@ -814,3 +814,52 @@ export function compressCategoryCardImageFile(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+/**
+ * Comprime imagens horizontais 16:9 para o carrossel de Combos & Brunch
+ * (máx. 1400x800, WebP 0.86 com fallback JPEG).
+ */
+export function compressComboBannerImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const rawDataUrl = reader.result as string;
+      try {
+        const img = await loadImageElement(rawDataUrl);
+        const maxW = 1400;
+        const maxH = 800;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxW || h > maxH) {
+          const ratio = Math.min(maxW / w, maxH / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const webpDataUrl = canvas.toDataURL('image/webp', 0.86);
+        resolve(
+          webpDataUrl.startsWith('data:image/webp')
+            ? webpDataUrl
+            : canvas.toDataURL('image/jpeg', 0.86)
+        );
+      } catch {
+        resolve(rawDataUrl);
+      }
+    };
+    reader.onerror = (err) => reject(err);
+    reader.readAsDataURL(file);
+  });
+}

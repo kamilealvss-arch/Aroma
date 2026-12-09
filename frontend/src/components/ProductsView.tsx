@@ -48,6 +48,13 @@ import {
   renameSubcategoryInConfig,
   deleteSubcategoryInConfig,
 } from '../utils/categoryConfig.ts';
+import {
+  hasCustomComboBanner,
+  setComboBannerInConfig,
+  removeComboBannerInConfig,
+  COMBO_BANNERS_UPDATED_EVENT,
+} from '../utils/comboBannerConfig.ts';
+import { compressComboBannerImageFile } from '../utils/imageProcessing.ts';
 
 interface ProductsViewProps {
   products: Product[];
@@ -265,6 +272,42 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const handleClearBannerBg = () => {
     saveStoredWeeklySpecialBannerBg('');
     setBannerBgUrl('');
+  };
+
+  // Banners horizontais personalizados por combo para o carrossel do cardápio
+  const [comboBannersVersion, setComboBannersVersion] = useState(0);
+  const comboBannerInputRef = useRef<HTMLInputElement | null>(null);
+  const targetComboBannerIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const handleSync = () => setComboBannersVersion((v) => v + 1);
+    window.addEventListener(COMBO_BANNERS_UPDATED_EVENT, handleSync);
+    return () => window.removeEventListener(COMBO_BANNERS_UPDATED_EVENT, handleSync);
+  }, []);
+
+  const handleOpenComboBannerUpload = (comboId: string) => {
+    targetComboBannerIdRef.current = comboId;
+    comboBannerInputRef.current?.click();
+  };
+
+  const handleComboBannerFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const comboId = targetComboBannerIdRef.current;
+    e.target.value = '';
+    targetComboBannerIdRef.current = null;
+    if (!file || !comboId) return;
+    try {
+      const compressed = await compressComboBannerImageFile(file);
+      setComboBannerInConfig(comboId, compressed);
+      setComboBannersVersion((v) => v + 1);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleClearComboBanner = (comboId: string) => {
+    removeComboBannerInConfig(comboId);
+    setComboBannersVersion((v) => v + 1);
   };
 
   // Subcategorias disponíveis para a categoria atualmente selecionada
@@ -1017,6 +1060,34 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                             <Edit2 className="w-2.5 h-2.5 text-stone-400" />
                             <span>Editar</span>
                           </button>
+                          {(product.isCombo || product.category === 'Combos & Brunch') && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenComboBannerUpload(product.id)}
+                                className="h-6.5 px-3 rounded-full text-[11px] font-medium bg-[#F5F3EF] hover:bg-[#820b28] text-[#35312F] hover:text-white border border-stone-200/70 hover:border-[#820b28] inline-flex items-center space-x-1 transition cursor-pointer"
+                                title="Enviar imagem horizontal 16:9 (1280 × 720 px ou 1920 × 1080 px) para o carrossel de combos"
+                              >
+                                <ImageIcon className="w-2.5 h-2.5" />
+                                <span>
+                                  {comboBannersVersion >= 0 && hasCustomComboBanner(product)
+                                    ? 'Trocar Banner'
+                                    : 'Banner Carrossel'}
+                                </span>
+                              </button>
+                              {comboBannersVersion >= 0 && hasCustomComboBanner(product) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleClearComboBanner(product.id)}
+                                  className="h-6.5 px-2.5 rounded-full text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-[#820b28] border border-rose-200 inline-flex items-center space-x-1 transition cursor-pointer"
+                                  title="Remover banner personalizado do carrossel"
+                                >
+                                  <X className="w-2.5 h-2.5" />
+                                  <span>Remover Banner</span>
+                                </button>
+                              )}
+                            </>
+                          )}
                           {product.id === currentWeeklySpecialId ? (
                             <>
                               <span
@@ -1263,6 +1334,33 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                               <Edit2 className="w-3 h-3 text-[#924529]" />
                               <span>Editar</span>
                             </button>
+                            {(product.isCombo || product.category === 'Combos & Brunch') && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenComboBannerUpload(product.id)}
+                                  className="h-7 px-2.5 bg-white hover:bg-[#820b28] text-[#35312F] hover:text-white rounded-lg text-xs font-medium border border-stone-200 hover:border-[#820b28] transition inline-flex items-center space-x-1 shadow-2xs cursor-pointer"
+                                  title="Enviar imagem horizontal 16:9 (1280 × 720 px ou 1920 × 1080 px) para o carrossel de combos"
+                                >
+                                  <ImageIcon className="w-3 h-3" />
+                                  <span>
+                                    {comboBannersVersion >= 0 && hasCustomComboBanner(product)
+                                      ? 'Trocar Banner'
+                                      : 'Banner Carrossel'}
+                                  </span>
+                                </button>
+                                {comboBannersVersion >= 0 && hasCustomComboBanner(product) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleClearComboBanner(product.id)}
+                                    className="h-7 px-2 bg-rose-50 hover:bg-rose-100 text-[#820b28] rounded-lg text-xs font-medium border border-rose-200 transition inline-flex items-center space-x-1 cursor-pointer"
+                                    title="Remover banner personalizado do carrossel"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </>
+                            )}
                             <button
                               type="button"
                               onClick={() => setProductToDelete(product)}
@@ -1376,6 +1474,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         type="file"
         accept="image/*"
         onChange={handleBannerFileChange}
+        className="hidden"
+      />
+
+      {/* Input invisível para upload de banner horizontal por combo */}
+      <input
+        ref={comboBannerInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleComboBannerFileChange}
         className="hidden"
       />
 
