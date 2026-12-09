@@ -1049,7 +1049,7 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
                 <div className="space-y-4 max-w-xl text-center md:text-left">
                   <h2
                     className={`text-3xl sm:text-5xl font-normal tracking-tight leading-tight ${
-                      isLightBannerBg ? 'text-[#820b28]' : 'text-white'
+                      isLightBannerBg ? 'text-black' : 'text-white'
                     }`}
                     style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
                   >
@@ -1070,7 +1070,7 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
                   <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-4">
                     <div
                       className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
-                        isLightBannerBg ? 'text-[#820b28]' : 'text-[#fcd34d]'
+                        isLightBannerBg ? 'text-black' : 'text-[#fcd34d]'
                       }`}
                     >
                       {formatCurrencyBRL(specialProduct.price)}
