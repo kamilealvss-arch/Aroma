@@ -44,9 +44,12 @@ import {
   getStoredWeeklySpecialBannerBg,
   saveStoredWeeklySpecialBannerBg,
   compressBannerImageFile,
+  DEFAULT_WEEKLY_SPECIAL_BANNER_BG,
 } from './ProductModal.tsx';
+import { detectImageIsLight } from '../utils/imageProcessing.ts';
 import {
   getAllCategories,
+  getStoredCategoryImages,
   CATEGORIES_UPDATED_EVENT,
 } from '../utils/categoryConfig.ts';
 
@@ -454,6 +457,8 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
     return getAllSubcategoriesForCategory(activeCategory, activeProducts);
   }, [activeCategory, activeProducts, catVersion]);
 
+  const categoryImages = useMemo(() => getStoredCategoryImages(), [catVersion]);
+
   // Produtos filtrados pela categoria e subcategoria selecionada
   const filteredProducts = activeProducts.filter((p) => {
     if (activeCategory === 'ALL') return true;
@@ -470,8 +475,12 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
     activeProducts.find((p) => p.category === 'Cafés Especiais') ||
     activeProducts[0];
 
-  // Imagem de fundo personalizada do banner Especial da Semana
+  // Imagem de fundo do banner Especial da Semana (usa arte oficial Aroma por padrão)
   const [bannerBgUrl, setBannerBgUrl] = useState<string>(() => getStoredWeeklySpecialBannerBg());
+  const activeBannerBgUrl = bannerBgUrl || DEFAULT_WEEKLY_SPECIAL_BANNER_BG;
+  const [isLightBannerBg, setIsLightBannerBg] = useState<boolean>(
+    () => activeBannerBgUrl === DEFAULT_WEEKLY_SPECIAL_BANNER_BG
+  );
   const bannerFileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -479,6 +488,16 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
     window.addEventListener('aroma-banner-bg-updated', handleSync);
     return () => window.removeEventListener('aroma-banner-bg-updated', handleSync);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    detectImageIsLight(activeBannerBgUrl).then((isLight) => {
+      if (active) setIsLightBannerBg(isLight);
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeBannerBgUrl]);
 
   const handleBannerBgFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -781,6 +800,7 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
           `Explore os sabores artesanais selecionados de ${catName} preparados na hora.`,
         count: activeProducts.filter((p) => p.category === catName).length,
         subcategories: getAllSubcategoriesForCategory(catName, activeProducts),
+        imageUrl: categoryImages[catName] || '',
       };
     }),
     {
@@ -792,6 +812,7 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
       desc: 'Explore todo o cardápio artesanal em uma única lista completa.',
       count: activeProducts.length,
       subcategories: [],
+      imageUrl: categoryImages['ALL'] || '',
     },
   ];
 
@@ -1009,58 +1030,60 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
           {/* 1. SEÇÃO "ESPECIAL DA SEMANA" (HERO HIGHLIGHT) */}
           {specialProduct && (
             <div
-              className={`relative overflow-hidden rounded-[36px] p-7 sm:p-10 text-white shadow-xl border border-white/10 ${
-                bannerBgUrl
-                  ? 'bg-stone-900 bg-cover bg-center'
-                  : 'bg-gradient-to-br from-[#820b28] via-[#924529] to-[#5a1202]'
+              className={`relative overflow-hidden rounded-[36px] pt-[92px] pb-[68px] px-6 sm:px-10 md:min-h-[380px] flex items-center ${
+                isLightBannerBg
+                  ? 'bg-white text-[#2b0a03] shadow-lg border border-[#820b28]/15'
+                  : 'bg-stone-900 text-white shadow-xl border border-white/10'
               }`}
-              style={
-                bannerBgUrl
-                  ? {
-                      backgroundImage: `url(${bannerBgUrl})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                    }
-                  : undefined
-              }
             >
-              {/* Overlay escuro suave quando há imagem de fundo personalizada para garantir leitura perfeita */}
-              {bannerBgUrl ? (
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/30"
-                  aria-hidden="true"
-                />
-              ) : (
-                <div
-                  className="pointer-events-none absolute -right-16 -top-16 w-80 h-80 bg-white/10 rounded-full blur-2xl"
-                  aria-hidden="true"
-                />
-              )}
+              {/* Imagem do banner ajustada automaticamente ao tamanho do bloco (sem degradê escuro) */}
+              <img
+                src={activeBannerBgUrl}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 w-full h-full object-cover md:object-fill select-none"
+              />
 
-              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="relative z-10 w-full flex flex-col md:flex-row items-center justify-between gap-8">
                 {/* Lado Esquerdo: Textos do Especial */}
                 <div className="space-y-4 max-w-xl text-center md:text-left">
                   <h2
-                    className="text-3xl sm:text-5xl font-normal tracking-tight text-white leading-tight"
+                    className={`text-3xl sm:text-5xl font-normal tracking-tight leading-tight ${
+                      isLightBannerBg ? 'text-[#820b28]' : 'text-white'
+                    }`}
                     style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
                   >
                     {specialProduct.name}
                   </h2>
 
-                  <p className="text-sm sm:text-base text-amber-100/90 leading-relaxed font-light">
+                  <p
+                    className={`text-sm sm:text-base leading-relaxed ${
+                      isLightBannerBg
+                        ? 'text-[#631a09] font-normal'
+                        : 'text-amber-100/90 font-light'
+                    }`}
+                  >
                     {specialProduct.description ||
                       'Expresso encorpado, leite vaporizado com microespuma sedosa, cacau belga e canela em pó.'}
                   </p>
 
                   <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-4">
-                    <div className="text-2xl sm:text-3xl font-extrabold text-[#fcd34d] tracking-tight">
+                    <div
+                      className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
+                        isLightBannerBg ? 'text-[#820b28]' : 'text-[#fcd34d]'
+                      }`}
+                    >
                       {formatCurrencyBRL(specialProduct.price)}
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleOpenProductDetail(specialProduct)}
-                      className="px-6 py-3 bg-white text-[#820b28] hover:bg-amber-50 active:scale-95 rounded-full text-xs font-black uppercase tracking-wider shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center space-x-2"
+                      className={`px-6 py-3 active:scale-95 rounded-full text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center space-x-2 ${
+                        isLightBannerBg
+                          ? 'bg-[#820b28] text-white hover:bg-[#6b0820] shadow-md hover:shadow-lg'
+                          : 'bg-white text-[#820b28] hover:bg-amber-50 shadow-lg hover:shadow-xl'
+                      }`}
                     >
                       <Plus className="w-4 h-4 stroke-[3]" />
                       <span>Pedir Especial da Semana</span>
@@ -1071,15 +1094,20 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
                 {/* Lado Direito: Prato Flutuante com Recorte Gourmet (sem zoom no hover) */}
                 <div
                   onClick={() => handleOpenProductDetail(specialProduct)}
-                  className="relative shrink-0 w-52 h-52 sm:w-64 sm:h-64 cursor-pointer flex items-center justify-center"
+                  className="relative shrink-0 w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 cursor-pointer flex items-center justify-center"
                   title={`Personalizar ${specialProduct.name}`}
                 >
-                  <div className="absolute inset-0 bg-white/10 rounded-full blur-xl" />
-                  <div className="relative w-full h-full flex items-center justify-center">
+                  <div
+                    className={`relative w-full h-full flex items-center justify-center ${
+                      isLightBannerBg
+                        ? 'drop-shadow-[0_14px_24px_rgba(99,26,9,0.28)]'
+                        : 'drop-shadow-[0_20px_30px_rgba(0,0,0,0.45)]'
+                    }`}
+                  >
                     <GourmetCutoutImage
                       src={specialProduct.cutoutImageUrl || specialProduct.imageUrl}
                       alt={specialProduct.name}
-                      className="w-full h-full object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.45)]"
+                      className="w-full h-full object-contain"
                     />
                   </div>
                 </div>
@@ -1118,45 +1146,96 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
                   <div
                     key={cat.id}
                     onClick={() => handleCategorySelect(cat.id)}
-                    className={`bg-white rounded-[26px] p-5 border border-stone-200/80 shadow-xs hover:shadow-md ${cat.borderHover} transition-all duration-200 cursor-pointer flex flex-col justify-between group`}
+                    className={`rounded-[26px] overflow-hidden border border-stone-200/80 bg-white shadow-xs hover:shadow-md ${cat.borderHover} transition-all duration-200 cursor-pointer flex flex-col justify-between group`}
                   >
-                    <div className="flex items-start justify-between">
-                      <div
-                        className={`w-12 h-12 rounded-2xl ${cat.circleBg} flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform`}
-                      >
-                        <Icon className="w-6 h-6 stroke-[2]" />
-                      </div>
-                      <span className="text-[11px] font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full group-hover:bg-[#820b28] group-hover:text-white transition-colors">
-                        {cat.count} {cat.count === 1 ? 'item' : 'itens'}
-                      </span>
-                    </div>
-
-                    <div className="mt-4 space-y-1">
-                      <h3 className="font-extrabold text-stone-900 text-base group-hover:text-[#820b28] transition-colors flex items-center justify-between">
-                        <span>{cat.label}</span>
-                        <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-[#820b28]" />
-                      </h3>
-                      <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
-                        {cat.desc}
-                      </p>
-                    </div>
-
-                    {/* Subcategorias da Categoria no Card */}
-                    {cat.subcategories && cat.subcategories.length > 0 && (
-                      <div className="mt-4 pt-3 border-t border-stone-100 flex flex-wrap gap-1.5">
-                        {cat.subcategories.map((sub: string) => (
-                          <span
-                            key={sub}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCategorySelect(cat.id);
-                              handleSubcategorySelect(sub);
-                            }}
-                            className="text-[10.5px] font-semibold text-stone-600 bg-stone-100/90 hover:bg-[#820b28] hover:text-white px-2 py-0.5 rounded-md transition-colors cursor-pointer"
-                          >
-                            {sub}
+                    {cat.imageUrl ? (
+                      <>
+                        <div className="relative w-full h-40 overflow-hidden bg-[#f6efdd] shrink-0">
+                          <img
+                            src={cat.imageUrl}
+                            alt={cat.label}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <span className="absolute top-3 right-3 text-[11px] font-bold text-[#820b28] bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full shadow-sm group-hover:bg-[#820b28] group-hover:text-white transition-colors">
+                            {cat.count} {cat.count === 1 ? 'item' : 'itens'}
                           </span>
-                        ))}
+                        </div>
+
+                        <div className="p-5 flex-1 flex flex-col justify-between">
+                          <div className="space-y-1">
+                            <h3 className="font-extrabold text-stone-900 text-base group-hover:text-[#820b28] transition-colors flex items-center justify-between">
+                              <span>{cat.label}</span>
+                              <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-[#820b28]" />
+                            </h3>
+                            <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                              {cat.desc}
+                            </p>
+                          </div>
+
+                          {/* Subcategorias da Categoria no Card */}
+                          {cat.subcategories && cat.subcategories.length > 0 && (
+                            <div className="mt-4 pt-3 border-t border-stone-100 flex flex-wrap gap-1.5">
+                              {cat.subcategories.map((sub: string) => (
+                                <span
+                                  key={sub}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleCategorySelect(cat.id);
+                                    handleSubcategorySelect(sub);
+                                  }}
+                                  className="text-[10.5px] font-semibold text-stone-600 bg-stone-100/90 hover:bg-[#820b28] hover:text-white px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                                >
+                                  {sub}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-start justify-between">
+                            <div
+                              className={`w-12 h-12 rounded-2xl ${cat.circleBg} flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform`}
+                            >
+                              <Icon className="w-6 h-6 stroke-[2]" />
+                            </div>
+                            <span className="text-[11px] font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full group-hover:bg-[#820b28] group-hover:text-white transition-colors">
+                              {cat.count} {cat.count === 1 ? 'item' : 'itens'}
+                            </span>
+                          </div>
+
+                          <div className="mt-4 space-y-1">
+                            <h3 className="font-extrabold text-stone-900 text-base group-hover:text-[#820b28] transition-colors flex items-center justify-between">
+                              <span>{cat.label}</span>
+                              <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-[#820b28]" />
+                            </h3>
+                            <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                              {cat.desc}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Subcategorias da Categoria no Card */}
+                        {cat.subcategories && cat.subcategories.length > 0 && (
+                          <div className="mt-4 pt-3 border-t border-stone-100 flex flex-wrap gap-1.5">
+                            {cat.subcategories.map((sub: string) => (
+                              <span
+                                key={sub}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleCategorySelect(cat.id);
+                                  handleSubcategorySelect(sub);
+                                }}
+                                className="text-[10.5px] font-semibold text-stone-600 bg-stone-100/90 hover:bg-[#820b28] hover:text-white px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                              >
+                                {sub}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

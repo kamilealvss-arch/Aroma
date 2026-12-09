@@ -707,3 +707,110 @@ export async function renderEditedProductImage(
 
   return canvas.toDataURL(options.exportFormat, 0.95);
 }
+
+const bannerBrightnessCache = new Map<string, boolean>();
+
+/**
+ * Detecta automaticamente se a faixa central de uma imagem (onde ficam os textos do banner)
+ * é predominantemente clara (true) ou escura (false), com cache em memória.
+ */
+export async function detectImageIsLight(src: string): Promise<boolean> {
+  if (!src) return false;
+  if (bannerBrightnessCache.has(src)) {
+    return bannerBrightnessCache.get(src)!;
+  }
+
+  try {
+    const img = await loadImageElement(src);
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) {
+      const fallback = src.includes('weekly-banner-bg');
+      bannerBrightnessCache.set(src, fallback);
+      return fallback;
+    }
+
+    const sy = Math.floor(h * 0.22);
+    const sh = Math.max(1, Math.floor(h * 0.56));
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 16;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      const fallback = src.includes('weekly-banner-bg');
+      bannerBrightnessCache.set(src, fallback);
+      return fallback;
+    }
+
+    ctx.drawImage(img, 0, sy, w, sh, 0, 0, 32, 16);
+    const { data } = ctx.getImageData(0, 0, 32, 16);
+
+    let totalLum = 0;
+    const pixelCount = data.length / 4;
+    for (let i = 0; i < data.length; i += 4) {
+      const alpha = data[i + 3] / 255;
+      const r = data[i] * alpha + 255 * (1 - alpha);
+      const g = data[i + 1] * alpha + 255 * (1 - alpha);
+      const b = data[i + 2] * alpha + 255 * (1 - alpha);
+      totalLum += 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+
+    const avgLuminance = pixelCount > 0 ? totalLum / pixelCount : 0;
+    const isLight = avgLuminance >= 155;
+    bannerBrightnessCache.set(src, isLight);
+    return isLight;
+  } catch {
+    const fallback = src.includes('weekly-banner-bg');
+    bannerBrightnessCache.set(src, fallback);
+    return fallback;
+  }
+}
+
+/**
+ * Comprime imagens de capa para cards de Categorias Gerais (máx. 800x450, WebP 0.84 com fallback JPEG)
+ * mantendo alta nitidez para 330x160 px em Retina e peso mínimo no localStorage.
+ */
+export function compressCategoryCardImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const rawDataUrl = reader.result as string;
+      try {
+        const img = await loadImageElement(rawDataUrl);
+        const maxW = 800;
+        const maxH = 450;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxW || h > maxH) {
+          const ratio = Math.min(maxW / w, maxH / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const webpDataUrl = canvas.toDataURL('image/webp', 0.84);
+        resolve(
+          webpDataUrl.startsWith('data:image/webp')
+            ? webpDataUrl
+            : canvas.toDataURL('image/jpeg', 0.84)
+        );
+      } catch {
+        resolve(rawDataUrl);
+      }
+    };
+    reader.onerror = (err) => reject(err);
+    reader.readAsDataURL(file);
+  });
+}

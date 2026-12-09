@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Plus,
@@ -10,9 +10,17 @@ import {
   FolderTree,
   AlertCircle,
   Loader2,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { Product } from '../../../shared/types/index.ts';
-import { getAllSubcategoriesForCategory } from '../utils/categoryConfig.ts';
+import {
+  getAllSubcategoriesForCategory,
+  getStoredCategoryImages,
+  setCategoryImageInConfig,
+  removeCategoryImageInConfig,
+  CATEGORIES_UPDATED_EVENT,
+} from '../utils/categoryConfig.ts';
+import { compressCategoryCardImageFile } from '../utils/imageProcessing.ts';
 
 interface CategoryManagerModalProps {
   isOpen: boolean;
@@ -55,8 +63,23 @@ export const CategoryManagerModal: React.FC<CategoryManagerModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
+  const [categoryImages, setCategoryImages] = useState<Record<string, string>>(() =>
+    getStoredCategoryImages()
+  );
+  const [uploadingCategoryKey, setUploadingCategoryKey] = useState<string | null>(null);
+  const uploadingKeyRef = useRef<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+
   useEffect(() => {
-    if (!isOpen) {
+    const handleSync = () => setCategoryImages(getStoredCategoryImages());
+    window.addEventListener(CATEGORIES_UPDATED_EVENT, handleSync);
+    return () => window.removeEventListener(CATEGORIES_UPDATED_EVENT, handleSync);
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setCategoryImages(getStoredCategoryImages());
+    } else {
       setNewCategoryInput('');
       setEditingCat(null);
       setDeletingCat(null);
@@ -64,8 +87,46 @@ export const CategoryManagerModal: React.FC<CategoryManagerModalProps> = ({
       setDeletingSub(null);
       setErrorMsg(null);
       setIsBusy(false);
+      uploadingKeyRef.current = null;
+      setUploadingCategoryKey(null);
     }
   }, [isOpen]);
+
+  const triggerImagePicker = (categoryKey: string) => {
+    uploadingKeyRef.current = categoryKey;
+    setUploadingCategoryKey(categoryKey);
+    imageInputRef.current?.click();
+  };
+
+  const handleCategoryImageSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const targetKey = uploadingKeyRef.current || uploadingCategoryKey;
+    e.target.value = '';
+    if (!file || !targetKey) return;
+
+    setErrorMsg(null);
+    try {
+      const compressed = await compressCategoryCardImageFile(file);
+      const ok = setCategoryImageInConfig(targetKey, compressed);
+      if (!ok) {
+        setErrorMsg(
+          'Espaço local cheio. Remova alguma imagem antiga ou use uma foto mais leve.'
+        );
+      } else {
+        setCategoryImages(getStoredCategoryImages());
+      }
+    } catch {
+      setErrorMsg('Não foi possível processar a imagem selecionada.');
+    } finally {
+      uploadingKeyRef.current = null;
+      setUploadingCategoryKey(null);
+    }
+  };
+
+  const handleRemoveCategoryImage = (categoryKey: string) => {
+    removeCategoryImageInConfig(categoryKey);
+    setCategoryImages(getStoredCategoryImages());
+  };
 
   if (!isOpen) return null;
 
@@ -285,6 +346,14 @@ export const CategoryManagerModal: React.FC<CategoryManagerModalProps> = ({
             </button>
           </form>
 
+          <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-amber-50/90 border border-amber-200/70 text-[11px] text-[#631a09]">
+            <ImageIcon className="w-3.5 h-3.5 shrink-0 text-[#924529]" />
+            <span>
+              Imagens dos cards em Categorias Gerais —{' '}
+              <strong>Medida ideal: 660 × 320 px</strong> (ou 800 × 400 px • proporção 2:1)
+            </span>
+          </div>
+
           {errorMsg && (
             <div className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
@@ -385,6 +454,37 @@ export const CategoryManagerModal: React.FC<CategoryManagerModalProps> = ({
                       </button>
 
                       <div className="flex items-center space-x-1 shrink-0">
+                        {categoryImages[cat] && (
+                          <>
+                            <img
+                              src={categoryImages[cat]}
+                              alt={cat}
+                              className="w-12 h-6 rounded-md object-cover border border-stone-200 shrink-0 mr-0.5"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveCategoryImage(cat)}
+                              disabled={isBusy}
+                              className="h-7 w-7 rounded-lg hover:bg-rose-100 text-stone-400 hover:text-[#850D2C] flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                              title="Remover imagem do card"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => triggerImagePicker(cat)}
+                          disabled={isBusy}
+                          className="h-7 w-7 rounded-lg hover:bg-amber-100/80 text-stone-600 hover:text-[#924529] flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                          title={
+                            categoryImages[cat]
+                              ? 'Trocar imagem do card'
+                              : 'Adicionar imagem do card'
+                          }
+                        >
+                          <ImageIcon className="w-3.5 h-3.5" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleStartEditCategory(cat)}
@@ -659,7 +759,67 @@ export const CategoryManagerModal: React.FC<CategoryManagerModalProps> = ({
               </div>
             );
           })}
+
+          {/* Card fixo "Todos os Itens" */}
+          <div className="rounded-2xl border border-stone-200/90 bg-white overflow-hidden">
+            <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-stone-50/40">
+              <div className="flex items-center space-x-2.5 min-w-0">
+                <span className="w-6 h-6 rounded-lg bg-[#850D2C]/10 text-[#850D2C] flex items-center justify-center shrink-0">
+                  <ImageIcon className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-bold text-[#35312F] truncate">
+                  Todos os Itens
+                </span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 shrink-0">
+                  Card fixo do cardápio
+                </span>
+              </div>
+
+              <div className="flex items-center space-x-1 shrink-0">
+                {categoryImages['ALL'] && (
+                  <>
+                    <img
+                      src={categoryImages['ALL']}
+                      alt="Todos os Itens"
+                      className="w-12 h-6 rounded-md object-cover border border-stone-200 shrink-0 mr-0.5"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCategoryImage('ALL')}
+                      disabled={isBusy}
+                      className="h-7 w-7 rounded-lg hover:bg-rose-100 text-stone-400 hover:text-[#850D2C] flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                      title="Remover imagem do card Todos os Itens"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => triggerImagePicker('ALL')}
+                  disabled={isBusy}
+                  className="h-7 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#924529] text-[11px] font-semibold inline-flex items-center space-x-1 transition cursor-pointer disabled:opacity-40"
+                  title={
+                    categoryImages['ALL']
+                      ? 'Trocar imagem do card Todos os Itens'
+                      : 'Adicionar imagem ao card Todos os Itens'
+                  }
+                >
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span>{categoryImages['ALL'] ? 'Trocar' : 'Imagem'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleCategoryImageSelected}
+          className="hidden"
+        />
 
         {/* Rodapé */}
         <div className="px-6 py-3.5 border-t border-stone-100 bg-stone-50/50 flex items-center justify-end shrink-0">

@@ -33,6 +33,7 @@ import {
   getStoredWeeklySpecialBannerBg,
   saveStoredWeeklySpecialBannerBg,
   compressBannerImageFile,
+  DEFAULT_WEEKLY_SPECIAL_BANNER_BG,
 } from './ProductModal.tsx';
 import { ComboBuilderModal } from './ComboBuilderModal.tsx';
 import { CategoryManagerModal } from './CategoryManagerModal.tsx';
@@ -490,31 +491,29 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                         Fundo do banner
                       </span>
                       <span className="text-[11px] text-stone-500 block">
-                        {bannerBgUrl
-                          ? 'Imagem personalizada ativa'
-                          : 'Alterar fundo do Especial da Semana'}
+                        Medida ideal: 1024 × 380 px (ou 2048 × 760 px)
                       </span>
                     </div>
                   </button>
 
-                  {bannerBgUrl && (
-                    <div className="flex items-center justify-between gap-2 pl-11 pt-1.5 border-t border-stone-100">
-                      <img
-                        src={bannerBgUrl}
-                        alt="Prévia do banner"
-                        className="w-10 h-6 rounded-md object-cover border border-stone-200 shrink-0"
-                      />
-                      <div className="flex items-center space-x-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsManageMenuOpen(false);
-                            bannerFileInputRef.current?.click();
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#924529] text-[11px] font-semibold transition cursor-pointer"
-                        >
-                          Trocar
-                        </button>
+                  <div className="flex items-center justify-between gap-2 pl-11 pt-1.5 border-t border-stone-100">
+                    <img
+                      src={bannerBgUrl || DEFAULT_WEEKLY_SPECIAL_BANNER_BG}
+                      alt="Prévia do banner"
+                      className="w-14 h-6 rounded-md object-cover border border-stone-200 shrink-0"
+                    />
+                    <div className="flex items-center space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsManageMenuOpen(false);
+                          bannerFileInputRef.current?.click();
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#924529] text-[11px] font-semibold transition cursor-pointer"
+                      >
+                        Trocar
+                      </button>
+                      {bannerBgUrl && (
                         <button
                           type="button"
                           onClick={() => {
@@ -523,11 +522,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[#850D2C] text-[11px] font-semibold transition cursor-pointer"
                         >
-                          Remover
+                          Restaurar padrão
                         </button>
-                      </div>
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
 
                 {/* 2. Criar combo */}
@@ -569,7 +568,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                       Categorias e subcategorias
                     </span>
                     <span className="text-[11px] text-stone-500 block">
-                      Criar, editar ou excluir categorias e subcategorias
+                      Gerenciar nomes, imagens dos cards e subcategorias
                     </span>
                   </div>
                 </button>
@@ -1041,10 +1040,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                                   type="button"
                                   onClick={handleClearBannerBg}
                                   className="h-6.5 px-2.5 rounded-full text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-[#820b28] border border-rose-200 inline-flex items-center space-x-1 transition cursor-pointer"
-                                  title="Remover imagem de fundo e voltar ao degradê padrão"
+                                  title="Restaurar banner padrão do Aroma"
                                 >
                                   <X className="w-2.5 h-2.5" />
-                                  <span>Remover Fundo</span>
+                                  <span>Restaurar padrão</span>
                                 </button>
                               )}
                             </>
