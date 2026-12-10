@@ -1,4 +1,5 @@
 import { Product, ProductCategory } from '../../../shared/types/index.ts';
+import { notifyStoreConfigMutated } from './storeConfigSync.ts';
 
 export const DEFAULT_CATEGORIES: ProductCategory[] = [
   'Cafés Especiais',
@@ -66,13 +67,18 @@ function writeJson(key: string, value: unknown): void {
   }
 }
 
-function emitCategoriesUpdated(): void {
+let inMemoryCategoryImages: Record<string, string> | null = null;
+
+function emitCategoriesUpdated(notifyServer: boolean = true): void {
   try {
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new Event(CATEGORIES_UPDATED_EVENT));
     }
   } catch {
     // ignore
+  }
+  if (notifyServer) {
+    notifyStoreConfigMutated();
   }
 }
 
@@ -86,12 +92,12 @@ export function getStoredCustomSubcategories(): Record<string, string[]> {
   return map && typeof map === 'object' && !Array.isArray(map) ? (map as Record<string, string[]>) : {};
 }
 
-function getHiddenDefaultCategories(): string[] {
+export function getHiddenDefaultCategories(): string[] {
   const list = readJson<unknown>(HIDDEN_DEFAULT_CATEGORIES_KEY, []);
   return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
 }
 
-function getHiddenDefaultSubcategories(): Record<string, string[]> {
+export function getHiddenDefaultSubcategories(): Record<string, string[]> {
   const map = readJson<unknown>(HIDDEN_DEFAULT_SUBCATEGORIES_KEY, {});
   return map && typeof map === 'object' && !Array.isArray(map) ? (map as Record<string, string[]>) : {};
 }
@@ -121,15 +127,21 @@ export function getAllSubcategoriesForCategory(category: string, products: Produ
 }
 
 export function getStoredCategoryImages(): Record<string, string> {
+  if (inMemoryCategoryImages !== null) {
+    return { ...inMemoryCategoryImages };
+  }
   const raw = readJson<unknown>(CATEGORY_IMAGES_KEY, {});
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return {};
+  }
   const result: Record<string, string> = {};
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
     if (typeof k === 'string' && k.trim().length > 0 && typeof v === 'string' && v.trim().length > 0) {
       result[k] = v;
     }
   }
-  return result;
+  inMemoryCategoryImages = result;
+  return { ...result };
 }
 
 export function setCategoryImageInConfig(categoryKey: string, dataUrl: string): boolean {
@@ -142,18 +154,22 @@ export function setCategoryImageInConfig(categoryKey: string, dataUrl: string): 
   } else {
     delete next[key];
   }
+  inMemoryCategoryImages = next;
+
   try {
-    if (typeof localStorage === 'undefined') return false;
-    if (Object.keys(next).length > 0) {
-      localStorage.setItem(CATEGORY_IMAGES_KEY, JSON.stringify(next));
-    } else {
-      localStorage.removeItem(CATEGORY_IMAGES_KEY);
+    if (typeof localStorage !== 'undefined') {
+      if (Object.keys(next).length > 0) {
+        localStorage.setItem(CATEGORY_IMAGES_KEY, JSON.stringify(next));
+      } else {
+        localStorage.removeItem(CATEGORY_IMAGES_KEY);
+      }
     }
-    emitCategoriesUpdated();
-    return true;
   } catch {
-    return false;
+    // fallback em memória preserva até sincronizar URL do Storage
   }
+
+  emitCategoriesUpdated(true);
+  return true;
 }
 
 export function removeCategoryImageInConfig(categoryKey: string): void {
@@ -162,6 +178,8 @@ export function removeCategoryImageInConfig(categoryKey: string): void {
   const next = { ...getStoredCategoryImages() };
   if (!(key in next)) return;
   delete next[key];
+  inMemoryCategoryImages = next;
+
   if (Object.keys(next).length > 0) {
     writeJson(CATEGORY_IMAGES_KEY, next);
   } else {
@@ -171,7 +189,33 @@ export function removeCategoryImageInConfig(categoryKey: string): void {
       // ignore
     }
   }
-  emitCategoriesUpdated();
+  emitCategoriesUpdated(true);
+}
+
+export function applyCategoryConfigFromServer(serverData: {
+  customCategories: string[];
+  hiddenDefaultCategories: string[];
+  customSubcategories: Record<string, string[]>;
+  hiddenDefaultSubcategories: Record<string, string[]>;
+  categoryImages: Record<string, string>;
+}): void {
+  inMemoryCategoryImages = { ...(serverData.categoryImages || {}) };
+  writeJson(CUSTOM_CATEGORIES_KEY, serverData.customCategories || []);
+  writeJson(HIDDEN_DEFAULT_CATEGORIES_KEY, serverData.hiddenDefaultCategories || []);
+  writeJson(CUSTOM_SUBCATEGORIES_KEY, serverData.customSubcategories || {});
+  writeJson(HIDDEN_DEFAULT_SUBCATEGORIES_KEY, serverData.hiddenDefaultSubcategories || {});
+
+  if (Object.keys(inMemoryCategoryImages).length > 0) {
+    writeJson(CATEGORY_IMAGES_KEY, inMemoryCategoryImages);
+  } else {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(CATEGORY_IMAGES_KEY);
+    } catch {
+      // ignore
+    }
+  }
+
+  emitCategoriesUpdated(false);
 }
 
 export function addCategoryInConfig(name: string): void {
@@ -245,6 +289,7 @@ export function renameCategoryInConfig(oldName: string, newName: string): void {
   if (imagesMap[oldTrimmed]) {
     imagesMap[newTrimmed] = imagesMap[oldTrimmed];
     delete imagesMap[oldTrimmed];
+    inMemoryCategoryImages = { ...imagesMap };
     writeJson(CATEGORY_IMAGES_KEY, imagesMap);
   }
 
@@ -273,6 +318,7 @@ export function deleteCategoryInConfig(categoryName: string): void {
   const imagesMap = getStoredCategoryImages();
   if (trimmed in imagesMap) {
     delete imagesMap[trimmed];
+    inMemoryCategoryImages = { ...imagesMap };
     writeJson(CATEGORY_IMAGES_KEY, imagesMap);
   }
 

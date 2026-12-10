@@ -1,7 +1,10 @@
 import { Product } from '../../../shared/types/index.ts';
+import { notifyStoreConfigMutated } from './storeConfigSync.ts';
 
 export const COMBO_BANNERS_KEY = 'aroma_combo_carousel_banners_v1';
 export const COMBO_BANNERS_UPDATED_EVENT = 'aroma-combo-banners-updated';
+
+let inMemoryComboBanners: Record<string, string> | null = null;
 
 function normalizeComboName(name: string): string {
   return name
@@ -18,7 +21,7 @@ export const DEFAULT_COMBO_BANNERS_BY_NAME: Record<string, string> = {
   'combo aroma': '/images/combo-aroma-banner.jpg',
 };
 
-function emitComboBannersUpdated(): void {
+function emitComboBannersUpdated(notifyServer: boolean = true): void {
   try {
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new Event(COMBO_BANNERS_UPDATED_EVENT));
@@ -26,9 +29,15 @@ function emitComboBannersUpdated(): void {
   } catch {
     // ignore
   }
+  if (notifyServer) {
+    notifyStoreConfigMutated();
+  }
 }
 
 export function getStoredComboBanners(): Record<string, string> {
+  if (inMemoryComboBanners !== null) {
+    return { ...inMemoryComboBanners };
+  }
   try {
     if (typeof localStorage === 'undefined') return {};
     const raw = localStorage.getItem(COMBO_BANNERS_KEY);
@@ -41,7 +50,8 @@ export function getStoredComboBanners(): Record<string, string> {
         result[k] = v;
       }
     }
-    return result;
+    inMemoryComboBanners = result;
+    return { ...result };
   } catch {
     return {};
   }
@@ -74,19 +84,22 @@ export function setComboBannerInConfig(comboId: string, dataUrl: string): boolea
   } else {
     delete next[key];
   }
+  inMemoryComboBanners = next;
 
   try {
-    if (typeof localStorage === 'undefined') return false;
-    if (Object.keys(next).length > 0) {
-      localStorage.setItem(COMBO_BANNERS_KEY, JSON.stringify(next));
-    } else {
-      localStorage.removeItem(COMBO_BANNERS_KEY);
+    if (typeof localStorage !== 'undefined') {
+      if (Object.keys(next).length > 0) {
+        localStorage.setItem(COMBO_BANNERS_KEY, JSON.stringify(next));
+      } else {
+        localStorage.removeItem(COMBO_BANNERS_KEY);
+      }
     }
-    emitComboBannersUpdated();
-    return true;
   } catch {
-    return false;
+    // fallback em memória preserva até sincronizar URL do Storage
   }
+
+  emitComboBannersUpdated(true);
+  return true;
 }
 
 export function removeComboBannerInConfig(comboId: string): void {
@@ -95,6 +108,7 @@ export function removeComboBannerInConfig(comboId: string): void {
   const next = { ...getStoredComboBanners() };
   if (!(key in next)) return;
   delete next[key];
+  inMemoryComboBanners = next;
 
   try {
     if (typeof localStorage !== 'undefined') {
@@ -107,5 +121,21 @@ export function removeComboBannerInConfig(comboId: string): void {
   } catch {
     // ignore
   }
-  emitComboBannersUpdated();
+  emitComboBannersUpdated(true);
+}
+
+export function applyComboBannersFromServer(banners: Record<string, string>): void {
+  inMemoryComboBanners = { ...(banners || {}) };
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (Object.keys(inMemoryComboBanners).length > 0) {
+        localStorage.setItem(COMBO_BANNERS_KEY, JSON.stringify(inMemoryComboBanners));
+      } else {
+        localStorage.removeItem(COMBO_BANNERS_KEY);
+      }
+    }
+  } catch {
+    // ignore
+  }
+  emitComboBannersUpdated(false);
 }

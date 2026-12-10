@@ -1,7 +1,11 @@
 import crypto from 'crypto';
 import express, { Request, Response, NextFunction, RequestHandler } from 'express';
 import { db, AppError } from './db/db.ts';
-import { processProductImagesForStorage } from './services/storage.ts';
+import { storeConfigDb } from './db/storeConfigDb.ts';
+import {
+  processProductImagesForStorage,
+  processStoreConfigImagesForStorage,
+} from './services/storage.ts';
 import { SystemUser, UserRole } from '../shared/types/index.ts';
 import {
   calculateDailyMetrics,
@@ -373,11 +377,46 @@ export function createExpressApp() {
     })
   );
 
+  // ==================== CONFIGURAÇÕES VISUAIS & CATEGORIAS ====================
+  router.get(
+    '/store-config',
+    asyncHandler(async (req, res) => {
+      const { config, etag } = await storeConfigDb.getStoreConfig();
+      res.setHeader('ETag', etag);
+      res.setHeader('Cache-Control', 'private, no-cache');
+
+      if (req.headers['if-none-match'] === etag) {
+        res.status(304).end();
+        return;
+      }
+
+      res.json(config);
+    })
+  );
+
+  router.put(
+    '/store-config',
+    requireAdminAuth,
+    mutationLimiter,
+    productImageJsonParser,
+    requireRoles(...MANAGER_ROLES),
+    asyncHandler(async (req, res) => {
+      const prepared = await processStoreConfigImagesForStorage(req.body || {});
+      const { config, etag } = await storeConfigDb.updateStoreConfig(prepared);
+      res.setHeader('ETag', etag);
+      res.json(config);
+    })
+  );
+
   // ==================== SINCRONIZAÇÃO LEVE EM TEMPO REAL (SEM IMAGENS) ====================
   router.get(
     '/sync/live',
     asyncHandler(async (_req, res) => {
-      await Promise.all([db.syncOrders(true), db.syncProductsMetadata()]);
+      const [, , storeConfigRes] = await Promise.all([
+        db.syncOrders(true),
+        db.syncProductsMetadata(),
+        storeConfigDb.getStoreConfig(),
+      ]);
       const orders = db.getOrders();
       const products = db.getProducts(true);
       const metrics = calculateDailyMetrics(orders, products);
@@ -396,6 +435,7 @@ export function createExpressApp() {
           recentOrders,
         },
         productsMeta,
+        storeConfigUpdatedAt: storeConfigRes.config.updatedAt,
       });
     })
   );

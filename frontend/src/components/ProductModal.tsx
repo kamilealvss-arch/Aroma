@@ -32,6 +32,7 @@ import {
   getAllCategories,
   CATEGORIES_UPDATED_EVENT,
 } from '../utils/categoryConfig.ts';
+import { notifyStoreConfigMutated } from '../utils/storeConfigSync.ts';
 export {
   DEFAULT_CATEGORIES,
   DEFAULT_SUBCATEGORIES,
@@ -84,6 +85,7 @@ export function saveStoredWeeklySpecialBannerBg(dataUrl: string): void {
   } catch {
     // ignore storage errors
   }
+  notifyStoreConfigMutated();
 }
 
 export function compressBannerImageFile(file: File): Promise<string> {

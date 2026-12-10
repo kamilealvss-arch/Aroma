@@ -200,3 +200,14 @@ export interface CustomerLoyaltyItem {
   lastOrderDate: string;
   favoriteProduct?: string;
 }
+
+export interface StoreConfig {
+  customCategories: string[];
+  hiddenDefaultCategories: string[];
+  customSubcategories: Record<string, string[]>;
+  hiddenDefaultSubcategories: Record<string, string[]>;
+  categoryImages: Record<string, string>;
+  weeklySpecialBannerBg: string;
+  comboBanners: Record<string, string>;
+  updatedAt: string;
+}
