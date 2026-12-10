@@ -63,6 +63,7 @@ export default function App() {
   const lastStoreConfigUpdatedAtRef = useRef<string>('');
   const isSavingStoreConfigRef = useRef<boolean>(false);
   const pendingStoreConfigSaveRef = useRef<boolean>(false);
+  const localStoreConfigVersionRef = useRef<number>(0);
 
   const showToast = useCallback((message: string, type: 'success' | 'info' | 'error' = 'success') => {
     setToast({ message, type });
@@ -103,8 +104,6 @@ export default function App() {
             showToast('Configurações visuais e categorias sincronizadas com o banco de dados!', 'info');
           } catch (syncErr) {
             console.warn('Não foi possível migrar configurações locais automaticamente:', syncErr);
-            hydrateLocalStoreConfig(serverConfig);
-            lastStoreConfigUpdatedAtRef.current = serverConfig.updatedAt;
           }
         } else {
           hydrateLocalStoreConfig(serverConfig);
@@ -139,11 +138,19 @@ export default function App() {
       if (
         liveData.storeConfigUpdatedAt &&
         liveData.storeConfigUpdatedAt !== lastStoreConfigUpdatedAtRef.current &&
-        !isSavingStoreConfigRef.current
+        !isSavingStoreConfigRef.current &&
+        !pendingStoreConfigSaveRef.current
       ) {
+        const versionBeforeFetch = localStoreConfigVersionRef.current;
         const freshConfig = await api.getStoreConfig(true);
-        hydrateLocalStoreConfig(freshConfig);
-        lastStoreConfigUpdatedAtRef.current = freshConfig.updatedAt;
+        if (
+          localStoreConfigVersionRef.current === versionBeforeFetch &&
+          !isSavingStoreConfigRef.current &&
+          !pendingStoreConfigSaveRef.current
+        ) {
+          hydrateLocalStoreConfig(freshConfig);
+          lastStoreConfigUpdatedAtRef.current = freshConfig.updatedAt;
+        }
       }
 
       const knownIds = new Set(productsRef.current.map((p) => p.id));
@@ -185,11 +192,17 @@ export default function App() {
       return;
     }
     isSavingStoreConfigRef.current = true;
+    const versionAtStart = localStoreConfigVersionRef.current;
     try {
       const snapshot = getLocalStoreConfigSnapshot();
       const saved = await api.updateStoreConfig(snapshot);
-      hydrateLocalStoreConfig(saved);
       lastStoreConfigUpdatedAtRef.current = saved.updatedAt;
+      if (
+        localStoreConfigVersionRef.current === versionAtStart &&
+        !pendingStoreConfigSaveRef.current
+      ) {
+        hydrateLocalStoreConfig(saved);
+      }
     } catch (err: any) {
       showToast(
         err?.message || 'Não foi possível salvar as configurações no banco de dados.',
@@ -207,6 +220,10 @@ export default function App() {
   useEffect(() => {
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     const handleStoreConfigMutated = () => {
+      localStoreConfigVersionRef.current += 1;
+      if (isSavingStoreConfigRef.current) {
+        pendingStoreConfigSaveRef.current = true;
+      }
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
         void persistStoreConfigToServer();
