@@ -9,12 +9,15 @@ import {
   ABCCurveItem,
   CustomerLoyaltyItem,
   Ingredient,
+  StoreConfig,
 } from '../../../shared/types/index.ts';
 
 export type ProductMetadata = Omit<Product, 'imageUrl' | 'cutoutImageUrl'>;
 
 let lastProductsEtag: string | null = null;
 let lastServerProducts: Product[] | null = null;
+let lastStoreConfigEtag: string | null = null;
+let lastServerStoreConfig: StoreConfig | null = null;
 
 const CURRENT_USER_STORAGE_KEY = 'aroma_current_user_id_v1';
 const ADMIN_TOKEN_SESSION_KEY = 'aroma_admin_token_v1';
@@ -357,7 +360,54 @@ export const api = {
         recentOrders: Order[];
       };
       productsMeta: ProductMetadata[];
+      storeConfigUpdatedAt?: string;
     }>('/api/sync/live'),
+
+  // Configurações visuais & categorias (com ETag / 304)
+  getStoreConfig: async (forceRefresh: boolean = false): Promise<StoreConfig> => {
+    const extraHeaders: Record<string, string> = {};
+    if (!forceRefresh && lastStoreConfigEtag && lastServerStoreConfig) {
+      extraHeaders['If-None-Match'] = lastStoreConfigEtag;
+    }
+
+    const res = await fetch('/api/store-config', {
+      cache: 'no-cache',
+      headers: buildAuthAndActorHeaders(extraHeaders),
+    });
+
+    if (res.status === 304 && lastServerStoreConfig) {
+      return lastServerStoreConfig;
+    }
+
+    if (!res.ok) {
+      let errMsg = `Erro na requisição (${res.status})`;
+      try {
+        const data = await res.json();
+        if (data?.error) errMsg = data.error;
+      } catch {
+        // Ignora erro de parse
+      }
+      throw new Error(errMsg);
+    }
+
+    const serverConfig = (await res.json()) as StoreConfig;
+    const etag = res.headers.get('etag');
+    if (etag) {
+      lastStoreConfigEtag = etag;
+    }
+    lastServerStoreConfig = serverConfig;
+    return serverConfig;
+  },
+
+  updateStoreConfig: async (patch: Partial<StoreConfig>): Promise<StoreConfig> => {
+    lastStoreConfigEtag = null;
+    const updated = await request<StoreConfig>('/api/store-config', {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    });
+    lastServerStoreConfig = updated;
+    return updated;
+  },
 
   // Dashboard
   getDashboardData: () =>
@@ -412,6 +462,8 @@ export const api = {
   resetDemo: async () => {
     lastProductsEtag = null;
     lastServerProducts = null;
+    lastStoreConfigEtag = null;
+    lastServerStoreConfig = null;
     clearLegacyLocalMasks();
     return request<{ message: string }>('/api/reset-demo', { method: 'POST' });
   },

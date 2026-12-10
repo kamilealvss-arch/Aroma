@@ -17,6 +17,12 @@ import { ReportsView } from './components/ReportsView.tsx';
 import { AuditView } from './components/AuditView.tsx';
 import { KanbanView } from './components/KanbanView.tsx';
 import { ClientMenuView } from './components/ClientMenuView.tsx';
+import {
+  STORE_CONFIG_MUTATED_EVENT,
+  getLocalStoreConfigSnapshot,
+  hydrateLocalStoreConfig,
+  isStoreConfigEmpty,
+} from './utils/storeConfigSync.ts';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function App() {
@@ -54,6 +60,9 @@ export default function App() {
   const isSyncingRef = useRef<boolean>(false);
   const pendingSyncRef = useRef<boolean>(false);
   const lastSyncAtRef = useRef<number>(0);
+  const lastStoreConfigUpdatedAtRef = useRef<string>('');
+  const isSavingStoreConfigRef = useRef<boolean>(false);
+  const pendingStoreConfigSaveRef = useRef<boolean>(false);
 
   const showToast = useCallback((message: string, type: 'success' | 'info' | 'error' = 'success') => {
     setToast({ message, type });
@@ -63,11 +72,12 @@ export default function App() {
   // Carga inicial completa (executada 1x ao abrir ou ao resetar dados)
   const loadInitialData = useCallback(async (forceProducts: boolean = false) => {
     try {
-      const [prods, ings, userList, liveData] = await Promise.all([
+      const [prods, ings, userList, liveData, serverConfig] = await Promise.all([
         api.getProducts(true, forceProducts),
         api.getIngredients(),
         api.getUsers(),
         api.getLiveSync(),
+        api.getStoreConfig(forceProducts).catch(() => null),
       ]);
       const usr = await api.getCurrentUser(userList);
 
@@ -82,6 +92,25 @@ export default function App() {
       setRecentOrders(liveData.dashboard.recentOrders);
       setOrders(liveData.orders);
       lastSyncAtRef.current = Date.now();
+
+      if (serverConfig) {
+        const localSnapshot = getLocalStoreConfigSnapshot();
+        if (isStoreConfigEmpty(serverConfig) && !isStoreConfigEmpty(localSnapshot)) {
+          try {
+            const migrated = await api.updateStoreConfig(localSnapshot);
+            hydrateLocalStoreConfig(migrated);
+            lastStoreConfigUpdatedAtRef.current = migrated.updatedAt;
+            showToast('Configurações visuais e categorias sincronizadas com o banco de dados!', 'info');
+          } catch (syncErr) {
+            console.warn('Não foi possível migrar configurações locais automaticamente:', syncErr);
+            hydrateLocalStoreConfig(serverConfig);
+            lastStoreConfigUpdatedAtRef.current = serverConfig.updatedAt;
+          }
+        } else {
+          hydrateLocalStoreConfig(serverConfig);
+          lastStoreConfigUpdatedAtRef.current = serverConfig.updatedAt;
+        }
+      }
     } catch (err: any) {
       console.error('Erro ao carregar dados iniciais:', err);
       showToast(err?.message || 'Erro ao conectar ao servidor. Verifique o banco de dados.', 'error');
@@ -106,6 +135,16 @@ export default function App() {
       setAlerts(liveData.dashboard.alerts);
       setRecentOrders(liveData.dashboard.recentOrders);
       setOrders(liveData.orders);
+
+      if (
+        liveData.storeConfigUpdatedAt &&
+        liveData.storeConfigUpdatedAt !== lastStoreConfigUpdatedAtRef.current &&
+        !isSavingStoreConfigRef.current
+      ) {
+        const freshConfig = await api.getStoreConfig(true);
+        hydrateLocalStoreConfig(freshConfig);
+        lastStoreConfigUpdatedAtRef.current = freshConfig.updatedAt;
+      }
 
       const knownIds = new Set(productsRef.current.map((p) => p.id));
       const hasNewProduct = liveData.productsMeta.some((meta) => !knownIds.has(meta.id));
@@ -139,6 +178,46 @@ export default function App() {
       }
     }
   }, []);
+
+  const persistStoreConfigToServer = useCallback(async () => {
+    if (isSavingStoreConfigRef.current) {
+      pendingStoreConfigSaveRef.current = true;
+      return;
+    }
+    isSavingStoreConfigRef.current = true;
+    try {
+      const snapshot = getLocalStoreConfigSnapshot();
+      const saved = await api.updateStoreConfig(snapshot);
+      hydrateLocalStoreConfig(saved);
+      lastStoreConfigUpdatedAtRef.current = saved.updatedAt;
+    } catch (err: any) {
+      showToast(
+        err?.message || 'Não foi possível salvar as configurações no banco de dados.',
+        'error'
+      );
+    } finally {
+      isSavingStoreConfigRef.current = false;
+      if (pendingStoreConfigSaveRef.current) {
+        pendingStoreConfigSaveRef.current = false;
+        void persistStoreConfigToServer();
+      }
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const handleStoreConfigMutated = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        void persistStoreConfigToServer();
+      }, 150);
+    };
+    window.addEventListener(STORE_CONFIG_MUTATED_EVENT, handleStoreConfigMutated);
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      window.removeEventListener(STORE_CONFIG_MUTATED_EVENT, handleStoreConfigMutated);
+    };
+  }, [persistStoreConfigToServer]);
 
   useEffect(() => {
     const handleAuthRequired = () => setIsAdminAuthModalOpen(true);

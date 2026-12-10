@@ -137,3 +137,10 @@ model AuditLog {
   @@index([actionType])
   @@index([timestamp])
 }
+
+// ==================== CONFIGURAÇÕES VISUAIS & CATEGORIAS ====================
+model StoreConfig {
+  id        String   @id @default("default")
+  data      String   @default("{}") // JSON serializado de StoreConfig (URLs do Supabase Storage + categorias)
+  updatedAt DateTime @updatedAt
+}

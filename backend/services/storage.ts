@@ -1,3 +1,5 @@
+import { StoreConfig } from '../../shared/types/index.ts';
+
 const MIME_EXTENSION_MAP: Record<string, string> = {
   'image/webp': 'webp',
   'image/png': 'png',
@@ -262,6 +264,71 @@ export async function processProductImagesForStorage<
     if (copy.cutoutImageUrl.startsWith('data:')) {
       copy.cutoutImageUrl = await uploadDataUrlIfConfigured(copy.cutoutImageUrl, `${productIdHint}-cutout`);
     }
+  }
+
+  return copy;
+}
+
+function toSafeStorageKey(rawKey: string): string {
+  const normalized = rawKey
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return normalized.slice(0, 48) || 'item';
+}
+
+async function processImageRecordForStorage(
+  record: Record<string, string> | undefined,
+  prefixBase: string
+): Promise<Record<string, string> | undefined> {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) {
+    return undefined;
+  }
+
+  const next: Record<string, string> = {};
+  for (const [key, rawUrl] of Object.entries(record)) {
+    const cleanKey = key.trim();
+    if (!cleanKey || typeof rawUrl !== 'string') continue;
+
+    const validated = validateSafeImageUrl(rawUrl, `${prefixBase}.${cleanKey}`);
+    if (!validated) continue;
+
+    if (validated.startsWith('data:')) {
+      const uploaded = await uploadDataUrlIfConfigured(
+        validated,
+        `${prefixBase}-${toSafeStorageKey(cleanKey)}`
+      );
+      if (uploaded) next[cleanKey] = uploaded;
+    } else {
+      next[cleanKey] = validated;
+    }
+  }
+
+  return next;
+}
+
+export async function processStoreConfigImagesForStorage(
+  payload: Partial<StoreConfig>
+): Promise<Partial<StoreConfig>> {
+  const copy: Partial<StoreConfig> = { ...payload };
+
+  if (payload.categoryImages !== undefined) {
+    copy.categoryImages = await processImageRecordForStorage(payload.categoryImages, 'cat');
+  }
+
+  if (typeof payload.weeklySpecialBannerBg === 'string') {
+    const validated = validateSafeImageUrl(payload.weeklySpecialBannerBg, 'weeklySpecialBannerBg');
+    if (validated && validated.startsWith('data:')) {
+      copy.weeklySpecialBannerBg =
+        (await uploadDataUrlIfConfigured(validated, 'weekly-banner')) || validated;
+    } else {
+      copy.weeklySpecialBannerBg = validated ?? '';
+    }
+  }
+
+  if (payload.comboBanners !== undefined) {
+    copy.comboBanners = await processImageRecordForStorage(payload.comboBanners, 'combo-banner');
   }
 
   return copy;
