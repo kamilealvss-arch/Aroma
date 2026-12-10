@@ -62,7 +62,8 @@ interface ProductModalProps {
   onCreateCategory?: (newCategory: string) => void;
 }
 
-export const WEEKLY_SPECIAL_BANNER_BG_KEY = 'aroma_weekly_special_banner_bg_v1';
+export const WEEKLY_SPECIAL_BANNER_BG_KEY = 'aroma_weekly_special_banner_bg_v2';
+export const DEFAULT_WEEKLY_SPECIAL_BANNER_BG = '/images/weekly-banner-bg.png';
 
 export function getStoredWeeklySpecialBannerBg(): string {
   try {
@@ -91,8 +92,8 @@ export function compressBannerImageFile(file: File): Promise<string> {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 1400;
-        const maxH = 800;
+        const maxW = 2048;
+        const maxH = 1024;
         let w = img.naturalWidth || img.width;
         let h = img.naturalHeight || img.height;
         if (w > maxW || h > maxH) {
@@ -108,8 +109,15 @@ export function compressBannerImageFile(file: File): Promise<string> {
           resolve(reader.result as string);
           return;
         }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+        const webpDataUrl = canvas.toDataURL('image/webp', 0.92);
+        resolve(
+          webpDataUrl.startsWith('data:image/webp')
+            ? webpDataUrl
+            : canvas.toDataURL('image/jpeg', 0.90)
+        );
       };
       img.onerror = () => resolve(reader.result as string);
       img.src = reader.result as string;

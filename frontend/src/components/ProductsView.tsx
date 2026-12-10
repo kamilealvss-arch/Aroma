@@ -33,6 +33,7 @@ import {
   getStoredWeeklySpecialBannerBg,
   saveStoredWeeklySpecialBannerBg,
   compressBannerImageFile,
+  DEFAULT_WEEKLY_SPECIAL_BANNER_BG,
 } from './ProductModal.tsx';
 import { ComboBuilderModal } from './ComboBuilderModal.tsx';
 import { CategoryManagerModal } from './CategoryManagerModal.tsx';
@@ -47,6 +48,13 @@ import {
   renameSubcategoryInConfig,
   deleteSubcategoryInConfig,
 } from '../utils/categoryConfig.ts';
+import {
+  hasCustomComboBanner,
+  setComboBannerInConfig,
+  removeComboBannerInConfig,
+  COMBO_BANNERS_UPDATED_EVENT,
+} from '../utils/comboBannerConfig.ts';
+import { compressComboBannerImageFile } from '../utils/imageProcessing.ts';
 
 interface ProductsViewProps {
   products: Product[];
@@ -264,6 +272,42 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const handleClearBannerBg = () => {
     saveStoredWeeklySpecialBannerBg('');
     setBannerBgUrl('');
+  };
+
+  // Banners horizontais personalizados por combo para o carrossel do cardápio
+  const [comboBannersVersion, setComboBannersVersion] = useState(0);
+  const comboBannerInputRef = useRef<HTMLInputElement | null>(null);
+  const targetComboBannerIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const handleSync = () => setComboBannersVersion((v) => v + 1);
+    window.addEventListener(COMBO_BANNERS_UPDATED_EVENT, handleSync);
+    return () => window.removeEventListener(COMBO_BANNERS_UPDATED_EVENT, handleSync);
+  }, []);
+
+  const handleOpenComboBannerUpload = (comboId: string) => {
+    targetComboBannerIdRef.current = comboId;
+    comboBannerInputRef.current?.click();
+  };
+
+  const handleComboBannerFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const comboId = targetComboBannerIdRef.current;
+    e.target.value = '';
+    targetComboBannerIdRef.current = null;
+    if (!file || !comboId) return;
+    try {
+      const compressed = await compressComboBannerImageFile(file);
+      setComboBannerInConfig(comboId, compressed);
+      setComboBannersVersion((v) => v + 1);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleClearComboBanner = (comboId: string) => {
+    removeComboBannerInConfig(comboId);
+    setComboBannersVersion((v) => v + 1);
   };
 
   // Subcategorias disponíveis para a categoria atualmente selecionada
@@ -490,31 +534,29 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                         Fundo do banner
                       </span>
                       <span className="text-[11px] text-stone-500 block">
-                        {bannerBgUrl
-                          ? 'Imagem personalizada ativa'
-                          : 'Alterar fundo do Especial da Semana'}
+                        Medida ideal: 1024 × 380 px (ou 2048 × 760 px)
                       </span>
                     </div>
                   </button>
 
-                  {bannerBgUrl && (
-                    <div className="flex items-center justify-between gap-2 pl-11 pt-1.5 border-t border-stone-100">
-                      <img
-                        src={bannerBgUrl}
-                        alt="Prévia do banner"
-                        className="w-10 h-6 rounded-md object-cover border border-stone-200 shrink-0"
-                      />
-                      <div className="flex items-center space-x-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsManageMenuOpen(false);
-                            bannerFileInputRef.current?.click();
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#924529] text-[11px] font-semibold transition cursor-pointer"
-                        >
-                          Trocar
-                        </button>
+                  <div className="flex items-center justify-between gap-2 pl-11 pt-1.5 border-t border-stone-100">
+                    <img
+                      src={bannerBgUrl || DEFAULT_WEEKLY_SPECIAL_BANNER_BG}
+                      alt="Prévia do banner"
+                      className="w-14 h-6 rounded-md object-cover border border-stone-200 shrink-0"
+                    />
+                    <div className="flex items-center space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsManageMenuOpen(false);
+                          bannerFileInputRef.current?.click();
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#924529] text-[11px] font-semibold transition cursor-pointer"
+                      >
+                        Trocar
+                      </button>
+                      {bannerBgUrl && (
                         <button
                           type="button"
                           onClick={() => {
@@ -523,11 +565,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[#850D2C] text-[11px] font-semibold transition cursor-pointer"
                         >
-                          Remover
+                          Restaurar padrão
                         </button>
-                      </div>
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
 
                 {/* 2. Criar combo */}
@@ -569,7 +611,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                       Categorias e subcategorias
                     </span>
                     <span className="text-[11px] text-stone-500 block">
-                      Criar, editar ou excluir categorias e subcategorias
+                      Gerenciar nomes, imagens dos cards e subcategorias
                     </span>
                   </div>
                 </button>
@@ -1018,6 +1060,34 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                             <Edit2 className="w-2.5 h-2.5 text-stone-400" />
                             <span>Editar</span>
                           </button>
+                          {(product.isCombo || product.category === 'Combos & Brunch') && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenComboBannerUpload(product.id)}
+                                className="h-6.5 px-3 rounded-full text-[11px] font-medium bg-[#F5F3EF] hover:bg-[#820b28] text-[#35312F] hover:text-white border border-stone-200/70 hover:border-[#820b28] inline-flex items-center space-x-1 transition cursor-pointer"
+                                title="Enviar imagem horizontal 16:9 (1280 × 720 px ou 1920 × 1080 px) para o carrossel de combos"
+                              >
+                                <ImageIcon className="w-2.5 h-2.5" />
+                                <span>
+                                  {comboBannersVersion >= 0 && hasCustomComboBanner(product)
+                                    ? 'Trocar Banner'
+                                    : 'Banner Carrossel'}
+                                </span>
+                              </button>
+                              {comboBannersVersion >= 0 && hasCustomComboBanner(product) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleClearComboBanner(product.id)}
+                                  className="h-6.5 px-2.5 rounded-full text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-[#820b28] border border-rose-200 inline-flex items-center space-x-1 transition cursor-pointer"
+                                  title="Remover banner personalizado do carrossel"
+                                >
+                                  <X className="w-2.5 h-2.5" />
+                                  <span>Remover Banner</span>
+                                </button>
+                              )}
+                            </>
+                          )}
                           {product.id === currentWeeklySpecialId ? (
                             <>
                               <span
@@ -1041,10 +1111,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                                   type="button"
                                   onClick={handleClearBannerBg}
                                   className="h-6.5 px-2.5 rounded-full text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-[#820b28] border border-rose-200 inline-flex items-center space-x-1 transition cursor-pointer"
-                                  title="Remover imagem de fundo e voltar ao degradê padrão"
+                                  title="Restaurar banner padrão do Aroma"
                                 >
                                   <X className="w-2.5 h-2.5" />
-                                  <span>Remover Fundo</span>
+                                  <span>Restaurar padrão</span>
                                 </button>
                               )}
                             </>
@@ -1264,6 +1334,33 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                               <Edit2 className="w-3 h-3 text-[#924529]" />
                               <span>Editar</span>
                             </button>
+                            {(product.isCombo || product.category === 'Combos & Brunch') && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenComboBannerUpload(product.id)}
+                                  className="h-7 px-2.5 bg-white hover:bg-[#820b28] text-[#35312F] hover:text-white rounded-lg text-xs font-medium border border-stone-200 hover:border-[#820b28] transition inline-flex items-center space-x-1 shadow-2xs cursor-pointer"
+                                  title="Enviar imagem horizontal 16:9 (1280 × 720 px ou 1920 × 1080 px) para o carrossel de combos"
+                                >
+                                  <ImageIcon className="w-3 h-3" />
+                                  <span>
+                                    {comboBannersVersion >= 0 && hasCustomComboBanner(product)
+                                      ? 'Trocar Banner'
+                                      : 'Banner Carrossel'}
+                                  </span>
+                                </button>
+                                {comboBannersVersion >= 0 && hasCustomComboBanner(product) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleClearComboBanner(product.id)}
+                                    className="h-7 px-2 bg-rose-50 hover:bg-rose-100 text-[#820b28] rounded-lg text-xs font-medium border border-rose-200 transition inline-flex items-center space-x-1 cursor-pointer"
+                                    title="Remover banner personalizado do carrossel"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </>
+                            )}
                             <button
                               type="button"
                               onClick={() => setProductToDelete(product)}
@@ -1377,6 +1474,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         type="file"
         accept="image/*"
         onChange={handleBannerFileChange}
+        className="hidden"
+      />
+
+      {/* Input invisível para upload de banner horizontal por combo */}
+      <input
+        ref={comboBannerInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleComboBannerFileChange}
         className="hidden"
       />
 

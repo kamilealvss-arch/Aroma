@@ -44,6 +44,7 @@ export const CUSTOM_CATEGORIES_KEY = 'aroma_custom_product_categories_v1';
 export const CUSTOM_SUBCATEGORIES_KEY = 'aroma_custom_subcategories_v1';
 export const HIDDEN_DEFAULT_CATEGORIES_KEY = 'aroma_hidden_default_categories_v1';
 export const HIDDEN_DEFAULT_SUBCATEGORIES_KEY = 'aroma_hidden_default_subcategories_v1';
+export const CATEGORY_IMAGES_KEY = 'aroma_category_card_images_v1';
 export const CATEGORIES_UPDATED_EVENT = 'aroma-categories-updated';
 
 function readJson<T>(key: string, fallback: T): T {
@@ -119,6 +120,60 @@ export function getAllSubcategoriesForCategory(category: string, products: Produ
   return Array.from(new Set([...visibleDefaults, ...customs, ...fromProducts]));
 }
 
+export function getStoredCategoryImages(): Record<string, string> {
+  const raw = readJson<unknown>(CATEGORY_IMAGES_KEY, {});
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const result: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof k === 'string' && k.trim().length > 0 && typeof v === 'string' && v.trim().length > 0) {
+      result[k] = v;
+    }
+  }
+  return result;
+}
+
+export function setCategoryImageInConfig(categoryKey: string, dataUrl: string): boolean {
+  const key = categoryKey.trim();
+  if (!key) return false;
+  const next = { ...getStoredCategoryImages() };
+  const trimmedUrl = dataUrl.trim();
+  if (trimmedUrl) {
+    next[key] = trimmedUrl;
+  } else {
+    delete next[key];
+  }
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    if (Object.keys(next).length > 0) {
+      localStorage.setItem(CATEGORY_IMAGES_KEY, JSON.stringify(next));
+    } else {
+      localStorage.removeItem(CATEGORY_IMAGES_KEY);
+    }
+    emitCategoriesUpdated();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeCategoryImageInConfig(categoryKey: string): void {
+  const key = categoryKey.trim();
+  if (!key) return;
+  const next = { ...getStoredCategoryImages() };
+  if (!(key in next)) return;
+  delete next[key];
+  if (Object.keys(next).length > 0) {
+    writeJson(CATEGORY_IMAGES_KEY, next);
+  } else {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(CATEGORY_IMAGES_KEY);
+    } catch {
+      // ignore
+    }
+  }
+  emitCategoriesUpdated();
+}
+
 export function addCategoryInConfig(name: string): void {
   const trimmed = name.trim();
   if (!trimmed) return;
@@ -186,6 +241,13 @@ export function renameCategoryInConfig(oldName: string, newName: string): void {
     delete hiddenSubMap[newTrimmed];
   }
 
+  const imagesMap = getStoredCategoryImages();
+  if (imagesMap[oldTrimmed]) {
+    imagesMap[newTrimmed] = imagesMap[oldTrimmed];
+    delete imagesMap[oldTrimmed];
+    writeJson(CATEGORY_IMAGES_KEY, imagesMap);
+  }
+
   writeJson(HIDDEN_DEFAULT_CATEGORIES_KEY, hidden);
   writeJson(CUSTOM_CATEGORIES_KEY, custom);
   writeJson(CUSTOM_SUBCATEGORIES_KEY, customSubMap);
@@ -207,6 +269,12 @@ export function deleteCategoryInConfig(categoryName: string): void {
   const hiddenSubMap = getHiddenDefaultSubcategories();
   delete customSubMap[trimmed];
   delete hiddenSubMap[trimmed];
+
+  const imagesMap = getStoredCategoryImages();
+  if (trimmed in imagesMap) {
+    delete imagesMap[trimmed];
+    writeJson(CATEGORY_IMAGES_KEY, imagesMap);
+  }
 
   writeJson(HIDDEN_DEFAULT_CATEGORIES_KEY, hidden);
   writeJson(CUSTOM_CATEGORIES_KEY, custom);
