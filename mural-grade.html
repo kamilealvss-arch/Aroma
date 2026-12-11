@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aroma • Avaliações dos Clientes</title>
+  <link rel="icon" type="image/png" href="cardapios-aroma/assets/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/mural-grade.css?v=7">
+</head>
+<body>
+
+  <!-- SEÇÃO LANDING PAGE (OCUPA 1 TELA LIMPA) -->
+  <main class="lp-reviews-screen" aria-label="Avaliações dos clientes Aroma">
+
+    <!-- Topo compacto: marca + média + filtros + ações -->
+    <header class="lp-topbar">
+      <div class="lp-brand-block">
+        <a class="back-link" href="index.html" title="Voltar ao cardápio 3D">← cardápio</a>
+        <div class="lp-heading">
+          <span class="lp-amarego">Aroma</span>
+          <span class="lp-sub">mural de avaliações</span>
+        </div>
+        <div class="lp-rating-pill" title="Nota média da cafeteria">
+          <span class="pill-score" id="avgScore">4,9</span>
+          <span class="pill-stars" id="avgStars">★★★★★</span>
+          <span class="pill-count" id="totalCount">8 avaliações</span>
+        </div>
+      </div>
+
+      <div class="lp-controls">
+        <div class="filter-pills" id="filterPills" role="group" aria-label="Filtrar avaliações na grade">
+          <button type="button" class="pill active" data-filter="all">Todas</button>
+          <button type="button" class="pill" data-filter="5">5 ★</button>
+          <button type="button" class="pill" data-filter="4">4 ★</button>
+          <button type="button" class="pill" data-filter="photos">Com fotos</button>
+        </div>
+
+        <div class="lp-action-btns">
+          <button type="button" class="btn-all-reviews" id="btnOpenAllModal">
+            ver todas (<span id="btnAllCount">8</span>)
+          </button>
+          <button type="button" class="btn-new-review" id="btnOpenReviewModal">
+            + avaliar ✦
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- GRADE ARAMADA DE 1 TELA (SEM ROLAGEM INFINITA) -->
+    <section class="wire-grid-frame" aria-label="Grade aramada com avaliações em destaque">
+      <div class="wire-grid-canvas" id="wireGridCanvas">
+        <!-- 5 avaliações tortinhas + 1 notinha "+ avaliar" dispostas organicamente -->
+      </div>
+
+      <!-- Rodapé sutil sobre a borda inferior da grade -->
+      <div class="grid-bottom-bar">
+        <span class="grid-caption" id="gridCaption">mostrando 5 destaques na grade</span>
+        <button type="button" class="grid-see-all-link" id="btnGridSeeAll">
+          ver todas as avaliações →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: VER TODAS AS AVALIAÇÕES (LAYOUT EDITORIAL LIMPO, SEM GRADE) -->
+  <div class="modal-backdrop" id="allReviewsModal" role="dialog" aria-modal="true" aria-labelledby="allModalTitle">
+    <div class="all-reviews-panel">
+      <header class="all-panel-head">
+        <div>
+          <span class="all-eyebrow">EXPERIÊNCIAS REAIS NA AROMA</span>
+          <h2 class="all-title" id="allModalTitle">Todas as Avaliações</h2>
+        </div>
+        <button type="button" class="panel-close" id="btnCloseAllModal" aria-label="Fechar">✕</button>
+      </header>
+
+      <!-- Resumo de notas com barras de distribuição -->
+      <div class="all-summary-box">
+        <div class="all-score-big">
+          <div class="big-num" id="allAvgScore">4,9</div>
+          <div class="big-stars" id="allAvgStars">★★★★★</div>
+          <div class="big-count" id="allTotalCount">8 avaliações</div>
+        </div>
+        <div class="all-bars" id="allRatingBars">
+          <!-- Barras 5★ a 1★ populadas via JS -->
+        </div>
+        <div class="all-summary-cta">
+          <p class="all-summary-note">Visitou a Aroma? Compartilhe como foi seu momento por aqui.</p>
+          <button type="button" class="btn-new-review" id="btnNewFromAll">+ escrever avaliação ✦</button>
+        </div>
+      </div>
+
+      <!-- Barra de filtros e ordenação dentro do modal -->
+      <div class="all-toolbar">
+        <div class="filter-pills" id="allFilterPills" role="group" aria-label="Filtrar lista completa">
+          <button type="button" class="pill active" data-filter="all">Todas</button>
+          <button type="button" class="pill" data-filter="5">5 ★</button>
+          <button type="button" class="pill" data-filter="4">4 ★</button>
+          <button type="button" class="pill" data-filter="3">3 ★ ou menos</button>
+          <button type="button" class="pill" data-filter="photos">Com fotos</button>
+        </div>
+        <select id="allSortSelect" class="sort-select" aria-label="Ordenar avaliações">
+          <option value="recent">Mais recentes</option>
+          <option value="highest">Maior nota</option>
+          <option value="lowest">Menor nota</option>
+        </select>
+      </div>
+
+      <!-- Lista limpa de todas as avaliações (sem grade) -->
+      <div class="all-reviews-list" id="allReviewsList">
+        <!-- Populado via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: FORMULÁRIO DE NOVA AVALIAÇÃO (PAPEL ARTESANAL) -->
+  <div class="modal-backdrop" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="review-sheet" id="reviewSheet">
+      <button type="button" class="panel-close" id="btnCloseModal" aria-label="Fechar">✕</button>
+
+      <h2 class="sheet-title" id="modalTitle">deixar minha avaliação ✦</h2>
+      <p class="sheet-subtitle">Dê suas estrelas, cole seus adesivos e prenda na nossa grade.</p>
+
+      <form id="reviewForm" novalidate>
+        <!-- 1. Estrelas interativas -->
+        <div class="form-block">
+          <label class="form-label">sua nota para a Aroma *</label>
+          <div class="star-picker-row">
+            <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Nota de 1 a 5 estrelas">
+              <button type="button" class="star-btn active" data-val="1" aria-label="1 estrela">★</button>
+              <button type="button" class="star-btn active" data-val="2" aria-label="2 estrelas">★</button>
+              <button type="button" class="star-btn active" data-val="3" aria-label="3 estrelas">★</button>
+              <button type="button" class="star-btn active" data-val="4" aria-label="4 estrelas">★</button>
+              <button type="button" class="star-btn active" data-val="5" aria-label="5 estrelas">★</button>
+            </div>
+            <span class="star-mood" id="starMood">Inesquecível ✦</span>
+          </div>
+        </div>
+
+        <!-- 2. O que mais gostou -->
+        <div class="form-block">
+          <label class="form-label">o que você pediu ou mais gostou? (opcional)</label>
+          <div class="tag-chips" id="tagChips">
+            <button type="button" class="tag-chip" data-tag="Cafés Especiais">Cafés</button>
+            <button type="button" class="tag-chip" data-tag="Matcha">Matcha</button>
+            <button type="button" class="tag-chip" data-tag="Folhados & Croissants">Folhados</button>
+            <button type="button" class="tag-chip" data-tag="Bolos & Doces">Bolos &amp; Doces</button>
+            <button type="button" class="tag-chip" data-tag="Ambiente">Ambiente</button>
+            <button type="button" class="tag-chip" data-tag="Atendimento">Atendimento</button>
+          </div>
+          <input type="text" id="favItemInput" class="text-input" maxlength="60" placeholder="ex.: Matcha Latte gelado e Red Velvet…">
+        </div>
+
+        <!-- 3. Comentário -->
+        <div class="form-block">
+          <label class="form-label" for="reviewText">sua avaliação *</label>
+          <textarea id="reviewText" class="text-area" maxlength="380" placeholder="conte o que você achou do sabor, do atendimento, do cantinho…"></textarea>
+          <div class="char-counter" id="charCounter">0/380</div>
+        </div>
+
+        <!-- 4. Nome / @instagram -->
+        <div class="form-block">
+          <label class="form-label" for="reviewAuthor">seu nome ou @instagram (opcional)</label>
+          <input type="text" id="reviewAuthor" class="text-input" maxlength="50" placeholder="ex.: Ana Clara ou @anaclara">
+        </div>
+
+        <!-- 5. Adesivos em traço preto -->
+        <div class="form-block">
+          <div class="label-row">
+            <label class="form-label">colar adesivos da Aroma (opcional)</label>
+            <span class="sticker-count" id="stickerCount">até 3</span>
+          </div>
+          <div class="sticker-picker" id="stickerPicker" role="group" aria-label="Adesivos Aroma">
+            <!-- Populado via JS com os 10 desenhos pretos -->
+          </div>
+        </div>
+
+        <!-- 7. Foto opcional -->
+        <div class="form-block">
+          <label class="photo-upload-btn">
+            <span>adicionar foto do seu pedido (opcional, até 3)</span>
+            <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" multiple>
+          </label>
+          <div class="photo-preview-row" id="photoPreviewRow"></div>
+        </div>
+
+        <div class="form-error" id="formError" aria-live="polite"></div>
+
+        <div class="sheet-actions">
+          <button type="button" class="btn-cancel" id="btnCancelModal">cancelar</button>
+          <button type="submit" class="btn-submit">prender na grade ✦</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/mural-grade.js?v=9"></script>
+</body>
+</html>
