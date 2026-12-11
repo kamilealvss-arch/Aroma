@@ -231,3 +231,45 @@ body {
   background: #7e8b60;
   color: #fff;
 }
+
+/* ============================================================
+   MURAL DE RECADOS — ADESIVOS MAIORES E BEM LEGÍVEIS
+   ============================================================ */
+.fdmm-sheet {
+  max-width: 520px;
+}
+
+.fdmm-ads {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important;
+  gap: 10px !important;
+  max-height: 290px !important;
+  padding: 10px !important;
+}
+
+.fdmm-ads button {
+  height: 92px !important;
+  padding: 6px !important;
+}
+
+.fdmm-ads img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(40, 20, 10, 0.25));
+}
+
+.fdmm-adesivo {
+  filter: drop-shadow(0 0 1.4px #ffffff) drop-shadow(1px 2px 3px rgba(40, 20, 10, 0.35));
+}
+
+@media (max-width: 760px) {
+  .fdmm-ads {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important;
+  }
+  .fdmm-ads button {
+    height: 76px !important;
+  }
+  .fdmm-adesivo {
+    max-width: 82px !important;
+  }
+}
