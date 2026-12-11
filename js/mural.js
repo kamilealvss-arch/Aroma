@@ -16,12 +16,7 @@ var AROMA_STICKER_MAP = {
   "donuts": "cardapios-aroma/assets/stickers/donuts.png?v=3",
   "cookie": "cardapios-aroma/assets/stickers/cookie.png?v=3",
   "laranjas": "cardapios-aroma/assets/stickers/laranjas.png?v=3",
-  "bule": "cardapios-aroma/assets/stickers/bule.png?v=3",
-  "cappuccino": "https://smlyxmwqoxsbuvgrsknh.supabase.co/storage/v1/object/public/product-images/prod_cappuccino-cutout-1795636954196.webp",
-  "croissant": "https://smlyxmwqoxsbuvgrsknh.supabase.co/storage/v1/object/public/product-images/prod_1795636333530-cutout-1795636333745.webp",
-  "redvelvet": "https://smlyxmwqoxsbuvgrsknh.supabase.co/storage/v1/object/public/product-images/prod_1795634391418-cutout-1795634391941.webp",
-  "donutrosa": "https://smlyxmwqoxsbuvgrsknh.supabase.co/storage/v1/object/public/product-images/prod_1796753764229-cutout-1796753765315.webp",
-  "limonada": "https://smlyxmwqoxsbuvgrsknh.supabase.co/storage/v1/object/public/product-images/prod_1796320564705-cutout-1796320565093.webp"
+  "bule": "cardapios-aroma/assets/stickers/bule.png?v=3"
 };
 var AROMA_STICKER_KEYS = Object.keys(AROMA_STICKER_MAP);
 
