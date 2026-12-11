@@ -12,7 +12,6 @@ import {
 import { Product } from '../../../shared/types/index.ts';
 import { formatCurrencyBRL } from '../../../shared/logic/cafeRules.ts';
 import { GourmetCutoutImage } from './GourmetCutoutImage.tsx';
-import ginghamPattern from '../assets/gingham-green.png';
 
 export interface ProductAddonOption {
   id: string;
@@ -274,19 +273,26 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     >
       <div className="relative min-h-screen max-w-2xl mx-auto flex flex-col justify-between pb-28">
         <div>
-          {/* ===================== TOPO COM ESTAMPA XADREZ (GINGHAM) E CURVATURA ===================== */}
+          {/* ===================== TOPO COM ESTAMPA LOSANGOS (VINHO & VERDE SÁLVIA) E CURVATURA ===================== */}
           {/* Note: overflow-visible para permitir que o prato do café ultrapasse e saia da borda do card! */}
           <div className="relative pt-6 pb-20 sm:pb-24 px-6 sm:px-10 rounded-b-[52px] sm:rounded-b-[64px] shadow-sm overflow-visible">
-            {/* Camada com a estampa xadrez recortada na curvatura arredondada */}
-            <div
-              className="absolute inset-0 rounded-b-[52px] sm:rounded-b-[64px] overflow-hidden pointer-events-none border-b border-stone-200/80 shadow-xs"
-              style={{
-                backgroundImage: `url(${ginghamPattern})`,
-                backgroundRepeat: 'repeat',
-                backgroundSize: '260px 260px',
-                backgroundPosition: 'center top',
-              }}
-            />
+            {/* Camada com a estampa de losangos recortada na curvatura arredondada */}
+            <div className="absolute inset-0 rounded-b-[52px] sm:rounded-b-[64px] overflow-hidden pointer-events-none border-b border-stone-200/80 shadow-xs bg-[#C9D3B5]">
+              <svg className="w-full h-full block" aria-hidden="true">
+                <defs>
+                  <pattern
+                    id="product-detail-harlequin"
+                    width="104"
+                    height="104"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <rect width="104" height="104" fill="#C9D3B5" />
+                    <polygon points="52,0 104,52 52,104 0,52" fill="#7D0B24" />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#product-detail-harlequin)" />
+              </svg>
+            </div>
 
             {/* Barra de Navegação Superior (Voltar) */}
             <div className="relative z-30 flex items-center justify-between">

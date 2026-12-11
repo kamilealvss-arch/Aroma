@@ -247,8 +247,9 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
           )}
         </div>
 
-        {/* Resumo dos Itens do Pedido */}
-        <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-stone-200/80 space-y-4">
+        {/* Resumo dos Itens do Pedido (formato notinha com corte serrilhado) */}
+        <div className="drop-shadow-[0_3px_5px_rgba(0,0,0,0.04)]">
+          <div className="bg-white rounded-t-3xl p-5 sm:p-6 border-t border-x border-stone-200/80 space-y-4">
           <div className="flex items-center justify-between border-b border-stone-100 pb-3">
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#35312F]">
@@ -334,18 +335,36 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
               {formatCurrencyBRL(order.totalAmount)}
             </span>
           </div>
-        </div>
+          </div>
 
-        {/* Faixa quadriculada verde e creme abaixo dos itens */}
-        <div
-          className="w-full h-3.5 pointer-events-none"
-          aria-hidden="true"
-          style={{
-            backgroundColor: '#f6efdd',
-            backgroundImage:
-              'repeating-linear-gradient(90deg, #7f8c61 0px, #7f8c61 14px, #f6efdd 14px, #f6efdd 28px)',
-          }}
-        />
+          {/* Borda inferior serrilhada tipo notinha */}
+          <div className="w-full h-[14px] -mt-[1px] overflow-hidden leading-none pointer-events-none">
+            <svg
+              className="w-full h-[14px] block"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <pattern
+                  id="tracking-receipt-zigzag"
+                  width="20"
+                  height="14"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <path d="M 0,0 L 20,0 L 20,2 L 10,12 L 0,2 Z" fill="#ffffff" />
+                  <path
+                    d="M 0,2 L 10,12 L 20,2"
+                    fill="none"
+                    stroke="#e2dfd9"
+                    strokeWidth="1.25"
+                    strokeLinejoin="miter"
+                  />
+                </pattern>
+              </defs>
+              <rect width="100%" height="14" fill="url(#tracking-receipt-zigzag)" />
+            </svg>
+          </div>
+        </div>
       </div>
     </div>
   );
