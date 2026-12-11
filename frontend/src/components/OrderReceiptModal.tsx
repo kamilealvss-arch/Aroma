@@ -273,44 +273,6 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
         </div>
       </div>
 
-      {/* 3. Tendinha / Toldo com listras finas e pontas arredondadas perfeitamente alinhadas */}
-      <div 
-        className="absolute top-[96px] sm:top-[112px] left-0 right-0 h-[480px] sm:h-[560px] pointer-events-none z-0 overflow-visible"
-        style={{
-          backgroundColor: '#f6efdd',
-          backgroundImage: `
-            repeating-linear-gradient(
-              90deg,
-              #f6efdd 0px,
-              #f6efdd 36px,
-              #822B3B 36px,
-              #822B3B 72px
-            )
-          `,
-        }}
-      >
-        {/* Voltinhas da Tendinha: sem qualquer fresta ou desalinhamento horizontal */}
-        <div className="absolute -bottom-[17px] left-0 right-0 h-[18px] overflow-hidden leading-none z-10">
-          <svg className="w-full h-[18px] block" preserveAspectRatio="none">
-            <defs>
-              <pattern id="striped-scallop-pattern" width="72" height="18" patternUnits="userSpaceOnUse">
-                {/* Ponta arredondada da listra creme (x: 0 a 36) */}
-                <path 
-                  d="M 0,0 L 36,0 C 36,12 27,18 18,18 C 9,18 0,12 0,0 Z" 
-                  fill="#f6efdd" 
-                />
-                {/* Ponta arredondada da listra vinho (x: 36 a 72) */}
-                <path 
-                  d="M 36,0 L 72,0 C 72,12 63,18 54,18 C 45,18 36,12 36,0 Z" 
-                  fill="#822B3B" 
-                />
-              </pattern>
-            </defs>
-            <rect width="100%" height="18" fill="url(#striped-scallop-pattern)" />
-          </svg>
-        </div>
-      </div>
-
       {/* Botão de Fechar fixo e acessível em qualquer ponto do scroll */}
       <button
         onClick={onClose}
