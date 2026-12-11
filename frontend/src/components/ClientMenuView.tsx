@@ -33,7 +33,6 @@ import { Product, Order, PaymentMethod } from '../../../shared/types/index.ts';
 import {
   formatCurrencyBRL,
   getMostOrderedProducts,
-  getOrderTrackingState,
 } from '../../../shared/logic/cafeRules.ts';
 import { OrderReceiptModal } from './OrderReceiptModal.tsx';
 import { OrderTrackingModal } from './OrderTrackingModal.tsx';
@@ -431,8 +430,6 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
     : activeTrackingOrder
     ? orders.find((o) => o.id === activeTrackingOrder.id) || activeTrackingOrder
     : activeOrders[0] || null;
-
-  const liveTrackingState = liveOrder ? getOrderTrackingState(liveOrder) : null;
 
   // Notificação sonora quando o barista finaliza o pedido (vai para 'pronto')
   const previousStatusRef = useRef<string | undefined>(liveOrder?.status);
@@ -1033,67 +1030,6 @@ export const ClientMenuView: React.FC<ClientMenuViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-24">
-      {/* BARRA COMPACTA DE ACOMPANHAMENTO AO VIVO QUANDO HOUVER PEDIDO ATIVO */}
-      {liveOrder && liveTrackingState?.isActive && (
-        <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#820b28]/20 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in">
-          <div className="flex items-center gap-3.5 min-w-0 flex-1">
-            <div
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-white ${
-                liveOrder.status === 'pronto'
-                  ? 'bg-[#7e8b60]'
-                  : liveOrder.status === 'preparando'
-                  ? 'bg-[#c68e5b]'
-                  : 'bg-[#820b28]'
-              }`}
-            >
-              {liveOrder.status === 'pronto' ? (
-                <Sparkles className="w-5 h-5 animate-pulse" />
-              ) : liveOrder.status === 'preparando' ? (
-                <Flame className="w-5 h-5 animate-pulse" />
-              ) : (
-                <Clock className="w-5 h-5" />
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-extrabold text-[#2B1810]">
-                  Pedido #{liveOrder.orderNumber ? String(liveOrder.orderNumber).padStart(4, '0') : liveOrder.id.slice(-5).toUpperCase()}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#f6efdd] text-[#820b28] border border-[#c68e5b]/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#7e8b60] animate-ping" />
-                  <span>{liveTrackingState.badgeLabel}</span>
-                </span>
-              </div>
-              <p className="text-xs text-[#5A4B42] truncate">
-                {liveTrackingState.description}
-              </p>
-              <div className="w-full max-w-xs h-1.5 bg-stone-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${liveTrackingState.progressPercent}%`,
-                    backgroundColor: liveOrder.status === 'pronto' ? '#7e8b60' : '#820b28',
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsTrackingModalOpen(true);
-              void (onRefreshLive ? onRefreshLive() : onOrderSuccess());
-            }}
-            className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#820b28] hover:bg-[#6b0820] text-white text-xs font-bold shadow-sm transition cursor-pointer"
-          >
-            <span>Acompanhar ao Vivo</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
       {/* ========================================================
           CENÁRIO 1: PÁGINA INICIAL DO CARDÁPIO (activeCategory === 'HOME')
          ======================================================== */}

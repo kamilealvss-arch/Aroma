@@ -302,37 +302,137 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* ========================================================
           1. CABEÇALHO MOBILE SUPERIOR (md:hidden)
+             NO CARDÁPIO: TOLDO VINHO COM BORDA ESCALOPADA E "Aroma" CENTRALIZADO
              INCLUI NAVBAR DE SUBCATEGORIAS QUANDO HOUVER
          ======================================================== */}
-      <header className="md:hidden sticky top-0 z-30 bg-[#820b28] text-white shadow-md select-none">
-        <div className="px-4 py-2.5 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <img src="/logo.png" alt="Aroma" className="w-8 h-8 object-contain brightness-0 invert" />
-            <span
-              className="text-lg text-white font-normal tracking-tight"
-              style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
-            >
-              Aroma
-            </span>
-            {currentView === 'client' && (
-              <span className="text-[10px] bg-white/20 text-white font-bold px-2 py-0.5 rounded-full ml-1">
-                Cardápio
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center space-x-2">
-            {currentView === 'client' ? (
+      {currentView === 'client' ? (
+        <header className="md:hidden sticky top-0 z-30 bg-transparent select-none">
+          <div className="relative z-20 drop-shadow-[0_3px_6px_rgba(130,11,40,0.22)]">
+            <div className="relative bg-[#820b28] text-white px-4 pt-3.5 pb-2.5 flex items-center justify-center">
               <button
                 type="button"
                 onClick={onBackToAdmin || (() => onViewChange('admin'))}
-                className="px-3 py-1 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-full text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 text-white/45 hover:text-white active:scale-95 transition cursor-pointer"
+                aria-label="Voltar ao Painel Administrativo"
                 title="Voltar ao Painel Administrativo"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Admin</span>
+                <ArrowLeft className="w-4 h-4" />
               </button>
-            ) : (
+
+              <button
+                type="button"
+                onClick={() => onClientCategoryChange?.('HOME')}
+                className="cursor-pointer focus:outline-none active:scale-95 transition-transform"
+                aria-label="Ir para o início do Cardápio Aroma"
+              >
+                <span
+                  className="block text-[34px] leading-none font-normal text-white tracking-wide"
+                  style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
+                >
+                  Aroma
+                </span>
+              </button>
+            </div>
+
+            {/* Borda inferior em formato de toldo escalopado */}
+            <div className="relative w-full h-[13px] -mt-[1px] overflow-hidden leading-none pointer-events-none">
+              <svg
+                className="w-full h-[13px] block"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <pattern
+                    id="client-mobile-header-scallops"
+                    width="26"
+                    height="13"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path d="M 0,0 L 26,0 A 13,13 0 0,1 0,0 Z" fill="#820b28" />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="13" fill="url(#client-mobile-header-scallops)" />
+              </svg>
+            </div>
+          </div>
+
+          {/* ========================================================
+              NAVBAR MOBILE DE SUBCATEGORIAS (Apenas quando no Cardápio e houver subcategorias)
+             ======================================================== */}
+          {activeSubcategories.length > 0 && (
+            <div className="relative z-10 -mt-[13px] pt-[21px] pb-2 px-3 bg-white/95 backdrop-blur-xs text-stone-800 border-b border-stone-200/90 shadow-xs flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+              {/* Botão "Todos" */}
+              <button
+                type="button"
+                ref={clientSubcategory === 'ALL' ? activeSubcategoryRef : null}
+                onClick={() => onClientSubcategoryChange?.('ALL')}
+                className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all duration-150 shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-2xs ${
+                  clientSubcategory === 'ALL'
+                    ? 'bg-[#820b28] text-white shadow-sm ring-2 ring-[#820b28]/25 scale-[1.02]'
+                    : 'bg-stone-100 hover:bg-stone-200 text-stone-700'
+                }`}
+              >
+                <span>Todos</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    clientSubcategory === 'ALL'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-stone-200 text-stone-600'
+                  }`}
+                >
+                  {activeProducts.filter((p) => p.category === clientCategory).length}
+                </span>
+              </button>
+
+              {/* Subcategorias da Categoria Ativa */}
+              {activeSubcategories.map((sub) => {
+                const count = activeProducts.filter(
+                  (p) => p.category === clientCategory && p.subcategory === sub
+                ).length;
+                const isSubActive = clientSubcategory === sub;
+
+                return (
+                  <button
+                    key={sub}
+                    ref={isSubActive ? activeSubcategoryRef : null}
+                    type="button"
+                    onClick={() => onClientSubcategoryChange?.(sub)}
+                    className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all duration-150 shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-2xs ${
+                      isSubActive
+                        ? 'bg-[#820b28] text-white shadow-sm ring-2 ring-[#820b28]/25 scale-[1.02]'
+                        : 'bg-stone-100 hover:bg-stone-200 text-stone-700'
+                    }`}
+                  >
+                    <span className="whitespace-nowrap">{sub}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                        isSubActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-stone-200 text-stone-600'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </header>
+      ) : (
+        <header className="md:hidden sticky top-0 z-30 bg-[#820b28] text-white shadow-md select-none">
+          <div className="px-4 py-2.5 flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <img src="/logo.png" alt="Aroma" className="w-8 h-8 object-contain brightness-0 invert" />
+              <span
+                className="text-lg text-white font-normal tracking-tight"
+                style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
+              >
+                Aroma
+              </span>
+            </div>
+
+            <div className="flex items-center space-x-2">
               <div className="flex items-center space-x-2">
                 <div className="text-right">
                   <span className="text-[11px] font-bold block leading-none">{currentUser?.name || 'Admin'}</span>
@@ -347,73 +447,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
-            )}
+            </div>
           </div>
-        </div>
-
-        {/* ========================================================
-            NAVBAR MOBILE DE SUBCATEGORIAS (Apenas quando no Cardápio e houver subcategorias)
-           ======================================================== */}
-        {currentView === 'client' && activeSubcategories.length > 0 && (
-          <div className="bg-white text-stone-800 border-t border-b border-stone-200/90 shadow-xs px-3 py-2 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-            {/* Botão "Todos" */}
-            <button
-              type="button"
-              ref={clientSubcategory === 'ALL' ? activeSubcategoryRef : null}
-              onClick={() => onClientSubcategoryChange?.('ALL')}
-              className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all duration-150 shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-2xs ${
-                clientSubcategory === 'ALL'
-                  ? 'bg-[#820b28] text-white shadow-sm ring-2 ring-[#820b28]/25 scale-[1.02]'
-                  : 'bg-stone-100 hover:bg-stone-200 text-stone-700'
-              }`}
-            >
-              <span>Todos</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                  clientSubcategory === 'ALL'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-stone-200 text-stone-600'
-                }`}
-              >
-                {activeProducts.filter((p) => p.category === clientCategory).length}
-              </span>
-            </button>
-
-            {/* Subcategorias da Categoria Ativa */}
-            {activeSubcategories.map((sub) => {
-              const count = activeProducts.filter(
-                (p) => p.category === clientCategory && p.subcategory === sub
-              ).length;
-              const isSubActive = clientSubcategory === sub;
-
-              return (
-                <button
-                  key={sub}
-                  ref={isSubActive ? activeSubcategoryRef : null}
-                  type="button"
-                  onClick={() => onClientSubcategoryChange?.(sub)}
-                  className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all duration-150 shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-2xs ${
-                    isSubActive
-                      ? 'bg-[#820b28] text-white shadow-sm ring-2 ring-[#820b28]/25 scale-[1.02]'
-                      : 'bg-stone-100 hover:bg-stone-200 text-stone-700'
-                  }`}
-                >
-                  <span className="whitespace-nowrap">{sub}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                      isSubActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-stone-200 text-stone-600'
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </header>
+        </header>
+      )}
 
       {/* ========================================================
           2. BARRA INFERIOR MOBILE ESTILO NOTCH CURVADO (md:hidden)
