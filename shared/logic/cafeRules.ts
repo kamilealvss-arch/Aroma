@@ -814,3 +814,185 @@ export function advanceOrderStatusWithAudit(
   return { updatedOrder, auditLog, nextStatus };
 }
 
+export interface OrderTrackingState {
+  stepIndex: number; // 0: recebido, 1: preparando, 2: pronto, 3: entregue, -1: cancelado
+  progressPercent: number; // 15, 50, 85, 100, or 0 for cancelado
+  isActive: boolean; // true for recebido, preparando, pronto
+  isCanceled: boolean;
+  badgeLabel: string;
+  headline: string;
+  description: string;
+}
+
+/**
+ * Calcula estado visual e mensagens de acompanhamento em tempo real do pedido para o cliente.
+ */
+export function getOrderTrackingState(
+  order: Pick<Order, 'status' | 'consumptionType' | 'tableOrTakeaway' | 'orderNumber'>
+): OrderTrackingState {
+  const num = order.orderNumber ? String(order.orderNumber).padStart(4, '0') : '----';
+  const locationText = (order.tableOrTakeaway || '').trim();
+  const isTable =
+    order.consumptionType === 'MESA' ||
+    (!order.consumptionType && locationText.toLowerCase().includes('mesa'));
+
+  if (order.status === 'recebido') {
+    return {
+      stepIndex: 0,
+      progressPercent: 15,
+      isActive: true,
+      isCanceled: false,
+      badgeLabel: 'Pedido Recebido',
+      headline: 'Pedido na fila do barista',
+      description: 'Recebemos o seu pedido e ele já está na fila para iniciar o preparo.',
+    };
+  }
+
+  if (order.status === 'preparando') {
+    return {
+      stepIndex: 1,
+      progressPercent: 50,
+      isActive: true,
+      isCanceled: false,
+      badgeLabel: 'Em Preparo',
+      headline: 'Barista preparando seu pedido',
+      description: 'Cada item está sendo preparado na hora com todo cuidado.',
+    };
+  }
+
+  if (order.status === 'pronto') {
+    let description = `Pode retirar no balcão apresentando o número #${num}.`;
+    if (isTable) {
+      description = `Já estamos levando o pedido #${num} até ${locationText || 'sua mesa'}.`;
+    } else if (order.consumptionType === 'DELIVERY') {
+      description = `O pedido #${num} está embalado e pronto para sair para entrega.`;
+    }
+
+    return {
+      stepIndex: 2,
+      progressPercent: 85,
+      isActive: true,
+      isCanceled: false,
+      badgeLabel: 'Pronto!',
+      headline: 'Seu pedido está pronto!',
+      description,
+    };
+  }
+
+  if (order.status === 'entregue') {
+    return {
+      stepIndex: 3,
+      progressPercent: 100,
+      isActive: false,
+      isCanceled: false,
+      badgeLabel: 'Entregue',
+      headline: 'Pedido entregue!',
+      description: 'Esperamos que aproveite! Obrigado por escolher o Aroma.',
+    };
+  }
+
+  return {
+    stepIndex: -1,
+    progressPercent: 0,
+    isActive: false,
+    isCanceled: true,
+    badgeLabel: 'Cancelado',
+    headline: 'Pedido cancelado',
+    description: 'Este pedido foi cancelado. Se tiver dúvidas, fale com nossa equipe no balcão.',
+  };
+}
+
+export interface MostOrderedProductEntry {
+  product: Product;
+  totalQuantityOrdered: number;
+  ordersCount: number;
+  totalRevenue: number;
+}
+
+/**
+ * Retorna os produtos mais pedidos com base em pedidos reais não cancelados.
+ * Produtos recém-cadastrados (sem nenhum pedido) não entram na listagem.
+ */
+export function getMostOrderedProducts(
+  orders: Order[],
+  products: Product[],
+  options?: {
+    limit?: number;
+    excludeProductIds?: string[];
+  }
+): MostOrderedProductEntry[] {
+  const limit = options?.limit ?? 3;
+  const excludeSet = new Set(options?.excludeProductIds ?? []);
+
+  const statsByProduct = new Map<
+    string,
+    { totalQuantityOrdered: number; ordersCount: number; totalRevenue: number }
+  >();
+
+  for (const order of orders) {
+    if (order.status === 'cancelado') continue;
+
+    const seenProductsInOrder = new Set<string>();
+    for (const item of order.items) {
+      const qty = Number(item.quantity) || 0;
+      if (qty <= 0) continue;
+
+      const revenue =
+        typeof item.subtotal === 'number' && Number.isFinite(item.subtotal)
+          ? item.subtotal
+          : (Number(item.unitPrice) || 0) * qty;
+
+      const current = statsByProduct.get(item.productId) || {
+        totalQuantityOrdered: 0,
+        ordersCount: 0,
+        totalRevenue: 0,
+      };
+
+      current.totalQuantityOrdered += qty;
+      current.totalRevenue += revenue;
+      if (!seenProductsInOrder.has(item.productId)) {
+        current.ordersCount += 1;
+        seenProductsInOrder.add(item.productId);
+      }
+
+      statsByProduct.set(item.productId, current);
+    }
+  }
+
+  const eligibleEntries: MostOrderedProductEntry[] = [];
+
+  for (const product of products) {
+    if (product.status !== 'ativo') continue;
+    if (excludeSet.has(product.id)) continue;
+
+    const stats = statsByProduct.get(product.id);
+    if (!stats || stats.totalQuantityOrdered <= 0) continue;
+
+    eligibleEntries.push({
+      product,
+      totalQuantityOrdered: stats.totalQuantityOrdered,
+      ordersCount: stats.ordersCount,
+      totalRevenue: stats.totalRevenue,
+    });
+  }
+
+  eligibleEntries.sort((a, b) => {
+    if (b.totalQuantityOrdered !== a.totalQuantityOrdered) {
+      return b.totalQuantityOrdered - a.totalQuantityOrdered;
+    }
+    if (b.ordersCount !== a.ordersCount) {
+      return b.ordersCount - a.ordersCount;
+    }
+    if (b.totalRevenue !== a.totalRevenue) {
+      return b.totalRevenue - a.totalRevenue;
+    }
+    const createdCmp = (a.product.createdAt || '').localeCompare(b.product.createdAt || '');
+    if (createdCmp !== 0) {
+      return createdCmp;
+    }
+    return a.product.name.localeCompare(b.product.name, 'pt-BR');
+  });
+
+  return eligibleEntries.slice(0, Math.max(0, limit));
+}
+

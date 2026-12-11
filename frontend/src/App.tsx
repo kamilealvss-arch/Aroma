@@ -23,6 +23,10 @@ import {
   hydrateLocalStoreConfig,
   isStoreConfigEmpty,
 } from './utils/storeConfigSync.ts';
+import {
+  getStoredTrackedOrderId,
+  saveStoredTrackedOrderId,
+} from './utils/orderTrackingStorage.ts';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function App() {
@@ -53,7 +57,13 @@ export default function App() {
   const [last7Days, setLast7Days] = useState<DaySalesSummary[]>([]);
   const [recentOrders, setRecentOrders] = useState<Order[]>([]);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
+  const [trackedOrderId, setTrackedOrderId] = useState<string | null>(() => getStoredTrackedOrderId());
   const [isAdminAuthModalOpen, setIsAdminAuthModalOpen] = useState(false);
+
+  const handleTrackedOrderIdChange = useCallback((orderId: string | null) => {
+    setTrackedOrderId(orderId);
+    saveStoredTrackedOrderId(orderId);
+  }, []);
   const [adminTokenInput, setAdminTokenInput] = useState('');
 
   const productsRef = useRef<Product[]>([]);
@@ -591,6 +601,9 @@ export default function App() {
             selectedSubcategory={clientSubcategory}
             onSelectSubcategory={setClientSubcategory}
             onBackToAdmin={handleBackToAdmin}
+            trackedOrderId={trackedOrderId}
+            onTrackedOrderIdChange={handleTrackedOrderIdChange}
+            onRefreshLive={() => syncLiveData(true)}
           />
         )}
       </main>

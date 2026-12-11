@@ -16,6 +16,8 @@ import {
   formatElapsedTime,
   advanceOrderStatusWithAudit,
   getBusinessDateStr,
+  getOrderTrackingState,
+  getMostOrderedProducts,
 } from './cafeRules.ts';
 import type { Product, SystemUser, Order } from '../types/index.ts';
 
@@ -625,5 +627,240 @@ test('ESTORNO DE ESTOQUE: cancelar pedido devolve as quantidades ao estoque e re
   assert.equal(auditLogs.length, 1);
   assert.match(auditLogs[0].details, /Estorno automático de estoque/);
 });
+
+test('ACOMPANHAMENTO AO VIVO: getOrderTrackingState retorna progresso, mensagens e flags corretas para cada status', () => {
+  const recebido = getOrderTrackingState({
+    status: 'recebido',
+    consumptionType: 'MESA',
+    tableOrTakeaway: 'Mesa 04',
+    orderNumber: 2007,
+  });
+  assert.equal(recebido.stepIndex, 0);
+  assert.equal(recebido.progressPercent, 15);
+  assert.equal(recebido.isActive, true);
+  assert.equal(recebido.isCanceled, false);
+  assert.equal(recebido.badgeLabel, 'Pedido Recebido');
+
+  const preparando = getOrderTrackingState({
+    status: 'preparando',
+    consumptionType: 'BALCAO',
+    tableOrTakeaway: 'Balcão',
+    orderNumber: 7,
+  });
+  assert.equal(preparando.stepIndex, 1);
+  assert.equal(preparando.progressPercent, 50);
+  assert.equal(preparando.isActive, true);
+  assert.equal(preparando.badgeLabel, 'Em Preparo');
+
+  const prontoMesa = getOrderTrackingState({
+    status: 'pronto',
+    consumptionType: 'MESA',
+    tableOrTakeaway: 'Mesa 04',
+    orderNumber: 2007,
+  });
+  assert.equal(prontoMesa.stepIndex, 2);
+  assert.equal(prontoMesa.progressPercent, 85);
+  assert.equal(prontoMesa.isActive, true);
+  assert.match(prontoMesa.description, /#2007/);
+  assert.match(prontoMesa.description, /Mesa 04/);
+
+  const prontoBalcao = getOrderTrackingState({
+    status: 'pronto',
+    consumptionType: 'LEVAR',
+    tableOrTakeaway: 'Para Levar',
+    orderNumber: 42,
+  });
+  assert.match(prontoBalcao.description, /retirar no balcão/i);
+  assert.match(prontoBalcao.description, /#0042/);
+
+  const prontoDelivery = getOrderTrackingState({
+    status: 'pronto',
+    consumptionType: 'DELIVERY',
+    tableOrTakeaway: 'Delivery',
+    orderNumber: 99,
+  });
+  assert.match(prontoDelivery.description, /entrega/i);
+  assert.match(prontoDelivery.description, /#0099/);
+
+  const entregue = getOrderTrackingState({
+    status: 'entregue',
+    consumptionType: 'MESA',
+    tableOrTakeaway: 'Mesa 04',
+    orderNumber: 2007,
+  });
+  assert.equal(entregue.stepIndex, 3);
+  assert.equal(entregue.progressPercent, 100);
+  assert.equal(entregue.isActive, false);
+  assert.equal(entregue.isCanceled, false);
+
+  const cancelado = getOrderTrackingState({
+    status: 'cancelado',
+    consumptionType: 'MESA',
+    tableOrTakeaway: 'Mesa 04',
+    orderNumber: 2007,
+  });
+  assert.equal(cancelado.stepIndex, -1);
+  assert.equal(cancelado.progressPercent, 0);
+  assert.equal(cancelado.isActive, false);
+  assert.equal(cancelado.isCanceled, true);
+});
+
+test('MAIS PEDIDOS: getMostOrderedProducts ordena por volume real de pedidos e nunca inclui produtos recem-cadastrados sem pedidos', () => {
+  const newProductNoOrders: Product = {
+    ...sampleProduct,
+    id: 'prod_novo_sem_pedido',
+    name: 'Novo Donut Especial',
+    createdAt: '2026-12-11T10:00:00.000Z',
+  };
+  const prodCafe: Product = {
+    ...sampleProduct,
+    id: 'prod_cafe',
+    name: 'Café Expresso',
+    price: 8,
+    createdAt: '2026-10-01T10:00:00.000Z',
+  };
+  const prodCroissant: Product = {
+    ...sampleProduct,
+    id: 'prod_croissant',
+    name: 'Croissant',
+    price: 12,
+    createdAt: '2026-10-02T10:00:00.000Z',
+  };
+  const prodBolo: Product = {
+    ...sampleProduct,
+    id: 'prod_bolo',
+    name: 'Bolo de Cenoura',
+    price: 15,
+    createdAt: '2026-10-03T10:00:00.000Z',
+  };
+  const prodEspecial: Product = {
+    ...sampleProduct,
+    id: 'prod_especial',
+    name: 'Especial da Semana',
+    price: 20,
+    isWeeklySpecial: true,
+    createdAt: '2026-10-04T10:00:00.000Z',
+  };
+  const prodInativo: Product = {
+    ...sampleProduct,
+    id: 'prod_inativo',
+    name: 'Produto Desativado',
+    status: 'inativo',
+    createdAt: '2026-10-01T08:00:00.000Z',
+  };
+
+  // Novo produto colocado propositalmente no inicio do array
+  const catalog = [
+    newProductNoOrders,
+    prodEspecial,
+    prodInativo,
+    prodBolo,
+    prodCroissant,
+    prodCafe,
+  ];
+
+  const sampleOrders: Order[] = [
+    {
+      id: 'ord_1',
+      orderNumber: 1,
+      customerName: 'Ana',
+      tableOrTakeaway: 'Mesa 01',
+      items: [
+        { productId: 'prod_cafe', productName: 'Café Expresso', unitPrice: 8, costPrice: 2, quantity: 3, subtotal: 24 },
+        { productId: 'prod_croissant', productName: 'Croissant', unitPrice: 12, costPrice: 4, quantity: 2, subtotal: 24 },
+        { productId: 'prod_especial', productName: 'Especial da Semana', unitPrice: 20, costPrice: 6, quantity: 10, subtotal: 200 },
+      ],
+      totalAmount: 248,
+      totalCost: 74,
+      status: 'entregue',
+      paymentMethod: 'PIX',
+      stockDeducted: true,
+      createdAt: '2026-12-10T10:00:00.000Z',
+      updatedAt: '2026-12-10T10:15:00.000Z',
+    },
+    {
+      id: 'ord_2',
+      orderNumber: 2,
+      customerName: 'Bruno',
+      tableOrTakeaway: 'Balcão',
+      items: [
+        { productId: 'prod_croissant', productName: 'Croissant', unitPrice: 12, costPrice: 4, quantity: 4, subtotal: 48 },
+        { productId: 'prod_bolo', productName: 'Bolo de Cenoura', unitPrice: 15, costPrice: 5, quantity: 1, subtotal: 15 },
+      ],
+      totalAmount: 63,
+      totalCost: 21,
+      status: 'preparando',
+      paymentMethod: 'PIX',
+      stockDeducted: true,
+      createdAt: '2026-12-11T11:00:00.000Z',
+      updatedAt: '2026-12-11T11:02:00.000Z',
+    },
+    {
+      id: 'ord_canceled',
+      orderNumber: 3,
+      customerName: 'Carlos',
+      tableOrTakeaway: 'Mesa 02',
+      items: [
+        { productId: 'prod_novo_sem_pedido', productName: 'Novo Donut Especial', unitPrice: 14, costPrice: 4, quantity: 99, subtotal: 1386 },
+        { productId: 'prod_inativo', productName: 'Produto Desativado', unitPrice: 10, costPrice: 3, quantity: 50, subtotal: 500 },
+      ],
+      totalAmount: 1886,
+      totalCost: 546,
+      status: 'cancelado',
+      paymentMethod: 'Dinheiro',
+      stockDeducted: false,
+      createdAt: '2026-12-11T12:00:00.000Z',
+      updatedAt: '2026-12-11T12:05:00.000Z',
+    },
+    {
+      id: 'ord_inactive_only',
+      orderNumber: 4,
+      customerName: 'Daniela',
+      tableOrTakeaway: 'Balcão',
+      items: [
+        { productId: 'prod_inativo', productName: 'Produto Desativado', unitPrice: 10, costPrice: 3, quantity: 20, subtotal: 200 },
+      ],
+      totalAmount: 200,
+      totalCost: 60,
+      status: 'entregue',
+      paymentMethod: 'PIX',
+      stockDeducted: true,
+      createdAt: '2026-12-11T12:30:00.000Z',
+      updatedAt: '2026-12-11T12:40:00.000Z',
+    },
+  ];
+
+  const ranked = getMostOrderedProducts(sampleOrders, catalog, {
+    limit: 3,
+    excludeProductIds: ['prod_especial'],
+  });
+
+  assert.equal(ranked.length, 3);
+  assert.equal(ranked[0].product.id, 'prod_croissant');
+  assert.equal(ranked[0].totalQuantityOrdered, 6);
+  assert.equal(ranked[0].ordersCount, 2);
+  assert.equal(ranked[1].product.id, 'prod_cafe');
+  assert.equal(ranked[1].totalQuantityOrdered, 3);
+  assert.equal(ranked[2].product.id, 'prod_bolo');
+  assert.equal(ranked[2].totalQuantityOrdered, 1);
+
+  assert.equal(
+    ranked.some((entry) => entry.product.id === 'prod_novo_sem_pedido'),
+    false
+  );
+  assert.equal(
+    ranked.some((entry) => entry.product.id === 'prod_inativo'),
+    false
+  );
+  assert.equal(
+    ranked.some((entry) => entry.product.id === 'prod_especial'),
+    false
+  );
+
+  // Sem pedidos validos para itens elegiveis retorna array vazio
+  assert.deepEqual(getMostOrderedProducts([], catalog, { limit: 3 }), []);
+});
+
+
 
 
