@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
-  ArrowLeft,
   Check,
   CheckCircle2,
   Clock,
@@ -8,16 +7,13 @@ import {
   Flame,
   MapPin,
   Receipt,
-  RefreshCw,
   Sparkles,
   User,
-  X,
   XCircle,
 } from 'lucide-react';
 import { Order } from '../../../shared/types/index.ts';
 import {
   formatCurrencyBRL,
-  formatElapsedTime,
   getOrderTrackingState,
 } from '../../../shared/logic/cafeRules.ts';
 
@@ -41,60 +37,32 @@ const formatStepTime = (iso?: string): string | null => {
 export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   isOpen,
   order,
-  activeOrders,
-  onSelectOrder,
   onClose,
   onOpenReceipt,
-  onRefresh,
 }) => {
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  // Bloqueia rolagem da página enquanto a tela de acompanhamento estiver aberta
+  // Bloqueia rolagem da página enquanto a tela de acompanhamento estiver aberta e permite fechar com Escape
   useEffect(() => {
     if (!isOpen || !order) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
       document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, order?.id]);
-
-  // Atualiza apenas o relógio visual local a cada 30s para manter o tempo decorrido preciso
-  useEffect(() => {
-    if (!isOpen || !order) return;
-    setNowTick(Date.now());
-    const timer = setInterval(() => {
-      setNowTick(Date.now());
-    }, 30_000);
-    return () => clearInterval(timer);
-  }, [isOpen, order?.id]);
-
-  const selectableOrders = useMemo(() => {
-    if (!order) return activeOrders;
-    const existsInActive = activeOrders.some((o) => o.id === order.id);
-    return existsInActive ? activeOrders : [order, ...activeOrders];
-  }, [activeOrders, order]);
+  }, [isOpen, order?.id, onClose]);
 
   if (!isOpen || !order) return null;
 
   const trackingState = getOrderTrackingState(order);
-  const elapsed = formatElapsedTime(order.createdAt, new Date(nowTick));
-  const orderDisplayNumber = order.orderNumber
-    ? String(order.orderNumber).padStart(4, '0')
-    : order.id.slice(-5).toUpperCase();
   const totalItemsCount = order.items.reduce((acc, item) => acc + item.quantity, 0);
-
-  const handleManualRefresh = async () => {
-    if (isRefreshing) return;
-    setIsRefreshing(true);
-    try {
-      await onRefresh();
-      setNowTick(Date.now());
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
 
   const steps = [
     {
@@ -140,114 +108,16 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   return (
     <div className="fixed inset-0 z-[100] bg-white overflow-y-auto overflow-x-hidden animate-fade-in">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        {/* Cabeçalho Padrão Aroma */}
-        <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-xs border border-stone-200/80 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-2">
-              <nav className="flex items-center space-x-1.5 text-xs text-stone-400 font-medium">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="hover:text-[#820b28] font-bold transition cursor-pointer"
-                >
-                  Cardápio Digital
-                </button>
-                <span>/</span>
-                <span className="text-[#850D2C] font-semibold">Acompanhamento ao Vivo</span>
-              </nav>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1
-                  className="text-2xl sm:text-3xl font-normal text-[#35312F] tracking-tight"
-                  style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
-                >
-                  Acompanhar Pedido
-                </h1>
-
-                <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-stone-900 text-white">
-                  #{orderDisplayNumber}
-                </span>
-
-                <span className="inline-flex items-center gap-1.5 font-semibold text-stone-600 bg-stone-100/80 px-2.5 py-0.5 rounded-full border border-stone-200/80 text-[11px]">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      trackingState.isActive ? 'bg-[#7e8b60] animate-ping' : 'bg-stone-400'
-                    }`}
-                  />
-                  <span>{trackingState.isActive ? 'Ao vivo' : 'Finalizado'}</span>
-                </span>
-
-                <span className="inline-flex items-center font-medium text-stone-500 bg-stone-100/80 px-2.5 py-0.5 rounded-full border border-stone-200/80 text-[11px]">
-                  {elapsed.text}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleManualRefresh}
-                disabled={isRefreshing}
-                className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-full text-xs font-bold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition shadow-2xs cursor-pointer disabled:opacity-60"
-                title="Atualizar status agora"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span>Atualizar</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onOpenReceipt(order)}
-                className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-full text-xs font-semibold text-[#850D2C] bg-[#850D2C]/10 hover:bg-[#850D2C] hover:text-white border border-[#850D2C]/20 shadow-2xs transition cursor-pointer"
-              >
-                <Receipt className="w-3.5 h-3.5" />
-                <span>Ver Comprovante</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex items-center gap-1.5 h-8.5 px-4 rounded-full text-xs font-bold bg-[#820b28] hover:bg-[#680820] text-white shadow-xs transition cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Voltar ao Cardápio</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Fechar acompanhamento"
-                className="p-2 rounded-full bg-stone-100/80 hover:bg-stone-200 text-stone-500 hover:text-stone-800 transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Seletor caso existam vários pedidos ativos */}
-          {selectableOrders.length > 1 && (
-            <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2.5">
-              <span className="text-xs font-semibold text-stone-500">
-                Selecionar outro pedido em andamento:
-              </span>
-              <select
-                value={order.id}
-                onChange={(e) => onSelectOrder(e.target.value)}
-                className="text-xs font-bold bg-stone-50 text-[#35312F] border border-stone-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#820b28]/25 cursor-pointer"
-              >
-                {selectableOrders.map((ord) => {
-                  const num = ord.orderNumber
-                    ? String(ord.orderNumber).padStart(4, '0')
-                    : ord.id.slice(-5).toUpperCase();
-                  return (
-                    <option key={ord.id} value={ord.id}>
-                      Pedido #{num} • {ord.customerName} ({getOrderTrackingState(ord).badgeLabel})
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-          )}
+        {/* Botão neutro de Ver Comprovante */}
+        <div className="flex items-center justify-start">
+          <button
+            type="button"
+            onClick={() => onOpenReceipt(order)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-[#35312F] bg-white hover:bg-stone-50 border border-stone-200 shadow-2xs transition cursor-pointer"
+          >
+            <Receipt className="w-3.5 h-3.5 text-stone-500" />
+            <span>Ver Comprovante</span>
+          </button>
         </div>
 
         {/* Cartão Principal de Status & Linha do Tempo */}
@@ -476,27 +346,6 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
               'repeating-linear-gradient(90deg, #7f8c61 0px, #7f8c61 14px, #f6efdd 14px, #f6efdd 28px)',
           }}
         />
-
-        {/* Rodapé Mobile */}
-        <div className="sm:hidden flex flex-col gap-2.5 pb-4">
-          <button
-            type="button"
-            onClick={() => onOpenReceipt(order)}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full font-semibold text-xs text-[#850D2C] bg-[#850D2C]/10 hover:bg-[#850D2C] hover:text-white border border-[#850D2C]/20 transition cursor-pointer"
-          >
-            <Receipt className="w-4 h-4" />
-            <span>Ver Comprovante</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full font-bold text-xs text-white bg-[#820b28] hover:bg-[#680820] shadow-xs transition cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Voltar ao Cardápio</span>
-          </button>
-        </div>
       </div>
     </div>
   );
