@@ -4,7 +4,6 @@ import {
   Check,
   CheckCircle2,
   Clock,
-  Coffee,
   CreditCard,
   Flame,
   MapPin,
@@ -124,38 +123,6 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
     },
   ];
 
-  const renderHeroIcon = () => {
-    if (trackingState.isCanceled) {
-      return <XCircle className="w-7 h-7 text-rose-600" />;
-    }
-    if (order.status === 'entregue') {
-      return <CheckCircle2 className="w-7 h-7 text-[#626d4a]" />;
-    }
-    if (order.status === 'pronto') {
-      return <Sparkles className="w-7 h-7 text-[#626d4a] animate-pulse" />;
-    }
-    if (order.status === 'preparando') {
-      return <Flame className="w-7 h-7 text-[#924529] animate-pulse" />;
-    }
-    return <Coffee className="w-7 h-7 text-[#820b28]" />;
-  };
-
-  const heroIconContainerStyle = trackingState.isCanceled
-    ? 'bg-rose-50 border-rose-200'
-    : order.status === 'pronto' || order.status === 'entregue'
-    ? 'bg-[#7e8b60]/10 border-[#7e8b60]/30'
-    : order.status === 'preparando'
-    ? 'bg-[#924529]/10 border-[#924529]/25'
-    : 'bg-[#820b28]/10 border-[#820b28]/20';
-
-  const statusBadgeStyle = trackingState.isCanceled
-    ? 'bg-rose-50 text-rose-700 border-rose-200'
-    : order.status === 'pronto' || order.status === 'entregue'
-    ? 'bg-[#7e8b60]/15 text-[#4f583c] border-[#7e8b60]/35'
-    : order.status === 'preparando'
-    ? 'bg-[#924529]/10 text-[#924529] border-[#924529]/25'
-    : 'bg-[#820b28]/10 text-[#850D2C] border-[#820b28]/20';
-
   const currentStepCircleBg =
     order.status === 'pronto'
       ? 'bg-[#7e8b60] text-white ring-4 ring-[#7e8b60]/15'
@@ -171,7 +138,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
       : 'bg-white border-[#820b28]/40 shadow-xs ring-2 ring-[#820b28]/10';
 
   return (
-    <div className="fixed inset-0 z-[100] bg-white overflow-y-auto animate-fade-in">
+    <div className="fixed inset-0 z-[100] bg-white overflow-y-auto overflow-x-hidden animate-fade-in">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         {/* Cabeçalho Padrão Aroma */}
         <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-xs border border-stone-200/80 space-y-4">
@@ -284,49 +251,51 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
         </div>
 
         {/* Cartão Principal de Status & Linha do Tempo */}
-        <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-xs border border-stone-200/80 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div
-                className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 ${heroIconContainerStyle}`}
-              >
-                {renderHeroIcon()}
-              </div>
+        <div className="relative overflow-visible bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-stone-200/80 space-y-6 mt-2">
+          {/* Estrelas orgânicas decorativas no canto superior direito */}
+          <svg
+            viewBox="0 0 120 145"
+            className="pointer-events-none select-none absolute -top-7 -right-2 sm:-top-10 sm:-right-8 w-20 sm:w-28 h-auto z-20"
+            aria-hidden="true"
+          >
+            {/* Estrela grande */}
+            <path
+              d="M64 4 L71 34 L94 14 L78 43 L114 48 L79 62 L100 90 L70 73 L64 103 L54 73 L28 92 L45 61 L10 53 L47 42 L30 14 L57 34 Z"
+              fill="#000000"
+            />
+            {/* Estrela menor abaixo */}
+            <path
+              d="M62 111 L66 123 L78 118 L68 128 L79 138 L65 132 L61 144 L58 132 L46 138 L55 128 L45 119 L58 123 Z"
+              fill="#000000"
+            />
+          </svg>
 
-              <div className="space-y-1">
-                <h2
-                  className="text-xl sm:text-2xl font-normal text-[#35312F] leading-tight"
-                  style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
-                >
-                  {trackingState.headline}
-                </h2>
-                <p className="text-xs sm:text-sm text-stone-500 leading-relaxed">
-                  {trackingState.description}
-                </p>
-              </div>
-            </div>
-
-            <span
-              className={`self-start shrink-0 text-xs font-bold px-3 py-1 rounded-full border ${statusBadgeStyle}`}
+          {/* Título, Descrição e Informações Centralizados */}
+          <div className="text-center space-y-2 pt-1">
+            <h2
+              className="text-2xl sm:text-[32px] font-normal text-[#35312F] leading-tight text-center px-6 sm:px-10"
+              style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
             >
-              {trackingState.badgeLabel}
-            </span>
-          </div>
+              {trackingState.headline}
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-500 leading-relaxed text-center max-w-lg mx-auto">
+              {trackingState.description}
+            </p>
 
-          {/* Informações do Cliente, Local e Pagamento */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200/80 text-stone-700 rounded-xl px-3 py-1.5 text-xs font-semibold">
-              <User className="w-3.5 h-3.5 text-[#924529]" />
-              <span>{order.customerName}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200/80 text-stone-700 rounded-xl px-3 py-1.5 text-xs font-semibold">
-              <MapPin className="w-3.5 h-3.5 text-[#7e8b60]" />
-              <span>{order.tableOrTakeaway}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200/80 text-stone-700 rounded-xl px-3 py-1.5 text-xs font-semibold">
-              <CreditCard className="w-3.5 h-3.5 text-[#850D2C]" />
-              <span>{order.paymentMethod}</span>
-            </span>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              <span className="inline-flex items-center gap-1.5 bg-stone-50/80 border border-stone-200/80 text-stone-600 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                <User className="w-3.5 h-3.5 text-[#924529]" />
+                <span>{order.customerName}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-stone-50/80 border border-stone-200/80 text-stone-600 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                <MapPin className="w-3.5 h-3.5 text-[#7e8b60]" />
+                <span>{order.tableOrTakeaway}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-stone-50/80 border border-stone-200/80 text-stone-600 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                <CreditCard className="w-3.5 h-3.5 text-[#850D2C]" />
+                <span>{order.paymentMethod}</span>
+              </span>
+            </div>
           </div>
 
           {/* Linha do Tempo em 4 Etapas (ou aviso de cancelamento) */}
@@ -347,10 +316,10 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                   className="h-full rounded-full transition-all duration-700 ease-out"
                   style={{
                     width: `${trackingState.progressPercent}%`,
-                    background:
+                    backgroundColor:
                       order.status === 'pronto' || order.status === 'entregue'
                         ? '#7e8b60'
-                        : 'linear-gradient(90deg, #820b28 0%, #c68e5b 100%)',
+                        : '#820b28',
                   }}
                 />
               </div>
@@ -496,6 +465,17 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
             </span>
           </div>
         </div>
+
+        {/* Faixa quadriculada verde e creme abaixo dos itens */}
+        <div
+          className="w-full h-3.5 pointer-events-none"
+          aria-hidden="true"
+          style={{
+            backgroundColor: '#f6efdd',
+            backgroundImage:
+              'repeating-linear-gradient(90deg, #7f8c61 0px, #7f8c61 14px, #f6efdd 14px, #f6efdd 28px)',
+          }}
+        />
 
         {/* Rodapé Mobile */}
         <div className="sm:hidden flex flex-col gap-2.5 pb-4">
