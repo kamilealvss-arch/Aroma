@@ -4,7 +4,6 @@ import {
   Minus,
   Plus,
   ShoppingBag,
-  Star,
   Check,
   ChevronDown,
   ChevronUp,
@@ -346,20 +345,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           {/* pt-32 para compensar o café que transborda e sai da borda do card superior */}
           <div className="px-6 sm:px-10 pt-32 sm:pt-40 space-y-6">
             
-            {/* Badge de Avaliação (Estrela + 4.8) posicionado logo abaixo do prato */}
-            <div className="flex items-center justify-between">
-              <div className="inline-flex items-center space-x-1.5 bg-[#f4ebe1] text-[#935e32] px-3.5 py-1.5 rounded-full text-xs font-extrabold shadow-2xs">
-                <Star className="w-4 h-4 fill-[#d97706] text-[#d97706]" />
-                <span className="text-sm">4.8</span>
-                <span className="text-stone-400 font-medium text-xs ml-1">(140+ avaliações)</span>
-              </div>
-
-              {product.stockQuantity > 0 && product.stockQuantity <= 5 && (
+            {product.stockQuantity > 0 && product.stockQuantity <= 5 && (
+              <div className="flex items-center justify-end">
                 <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
                   Últimas {product.stockQuantity} un.
                 </span>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Nome do Produto & Preço (Layout idêntico à imagem de referência) */}
             <div className="flex items-baseline justify-between gap-4">
