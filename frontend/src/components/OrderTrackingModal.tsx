@@ -84,6 +84,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   const orderDisplayNumber = order.orderNumber
     ? String(order.orderNumber).padStart(4, '0')
     : order.id.slice(-5).toUpperCase();
+  const totalItemsCount = order.items.reduce((acc, item) => acc + item.quantity, 0);
 
   const handleManualRefresh = async () => {
     if (isRefreshing) return;
@@ -142,238 +143,283 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   const heroIconContainerStyle = trackingState.isCanceled
     ? 'bg-rose-50 border-rose-200'
     : order.status === 'pronto' || order.status === 'entregue'
-    ? 'bg-[#f6f8f0] border-[#7e8b60]/40'
+    ? 'bg-[#7e8b60]/10 border-[#7e8b60]/30'
     : order.status === 'preparando'
-    ? 'bg-amber-50 border-[#c68e5b]/50'
+    ? 'bg-[#924529]/10 border-[#924529]/25'
     : 'bg-[#820b28]/10 border-[#820b28]/20';
 
   const statusBadgeStyle = trackingState.isCanceled
-    ? 'bg-rose-100 text-rose-800 border-rose-200'
+    ? 'bg-rose-50 text-rose-700 border-rose-200'
     : order.status === 'pronto' || order.status === 'entregue'
-    ? 'bg-[#7e8b60] text-white border-[#626d4a]'
+    ? 'bg-[#7e8b60]/15 text-[#4f583c] border-[#7e8b60]/35'
     : order.status === 'preparando'
-    ? 'bg-[#c68e5b] text-white border-[#924529]/30'
-    : 'bg-[#820b28] text-white border-[#820b28]';
+    ? 'bg-[#924529]/10 text-[#924529] border-[#924529]/25'
+    : 'bg-[#820b28]/10 text-[#850D2C] border-[#820b28]/20';
+
+  const currentStepCircleBg =
+    order.status === 'pronto'
+      ? 'bg-[#7e8b60] text-white ring-4 ring-[#7e8b60]/15'
+      : order.status === 'preparando'
+      ? 'bg-[#924529] text-white ring-4 ring-[#924529]/15'
+      : 'bg-[#820b28] text-white ring-4 ring-[#820b28]/15';
+
+  const currentStepCardStyle =
+    order.status === 'pronto'
+      ? 'bg-white border-[#7e8b60]/45 shadow-xs ring-2 ring-[#7e8b60]/10'
+      : order.status === 'preparando'
+      ? 'bg-white border-[#924529]/40 shadow-xs ring-2 ring-[#924529]/10'
+      : 'bg-white border-[#820b28]/40 shadow-xs ring-2 ring-[#820b28]/10';
 
   return (
-    <div
-      className="fixed inset-0 z-[100] overflow-y-auto animate-fade-in"
-      style={{ backgroundColor: '#f6efdd' }}
-    >
-      {/* Faixa Verde Superior da Identidade Visual do Aroma */}
-      <div
-        className="sticky top-0 left-0 right-0 h-2.5 z-30"
-        style={{ backgroundColor: '#7f8c61' }}
-      />
-
-      <div className="max-w-2xl mx-auto px-4 py-5 sm:py-8 space-y-5">
-        {/* Cabeçalho de Navegação */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white text-[#5C4033] hover:text-[#2B1810] border border-[#D7CCC8] shadow-xs text-xs font-bold transition hover:bg-stone-50 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Voltar ao Cardápio</span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-[#7e8b60]/30 text-[11px] font-bold text-[#4f583c] shadow-2xs">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  trackingState.isActive ? 'bg-[#7e8b60] animate-ping' : 'bg-stone-400'
-                }`}
-              />
-              <span>{trackingState.isActive ? 'Ao vivo' : 'Finalizado'}</span>
-            </span>
-
-            <button
-              type="button"
-              onClick={handleManualRefresh}
-              disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-stone-50 text-[#5C4033] border border-[#D7CCC8] text-xs font-bold shadow-2xs transition cursor-pointer disabled:opacity-60"
-              title="Atualizar status agora"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span>Atualizar</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Fechar acompanhamento"
-              className="p-2 rounded-full bg-white hover:bg-stone-50 text-[#5C4033] border border-[#D7CCC8] shadow-2xs transition cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Seletor caso existam vários pedidos ativos */}
-        {selectableOrders.length > 1 && (
-          <div className="bg-white/90 border border-[#D7CCC8] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
-            <span className="text-xs font-bold text-[#5C4033]">
-              Acompanhando pedido:
-            </span>
-            <select
-              value={order.id}
-              onChange={(e) => onSelectOrder(e.target.value)}
-              className="text-xs font-bold bg-[#f6efdd] text-[#2B1810] border border-[#c68e5b]/50 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#820b28] cursor-pointer"
-            >
-              {selectableOrders.map((ord) => {
-                const num = ord.orderNumber
-                  ? String(ord.orderNumber).padStart(4, '0')
-                  : ord.id.slice(-5).toUpperCase();
-                return (
-                  <option key={ord.id} value={ord.id}>
-                    Pedido #{num} • {ord.customerName} ({getOrderTrackingState(ord).badgeLabel})
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-        )}
-
-        {/* Cartão Principal do Status em Tempo Real */}
-        <div className="bg-white rounded-[28px] border border-[#E2D9CF] shadow-lg overflow-hidden">
-          <div className="p-6 sm:p-7 space-y-6">
-            {/* Linha Superior: Número, Status Badge e Tempo Decorrido */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#2B1810] text-[#f6efdd]">
-                  Pedido #{orderDisplayNumber}
-                </span>
-                <span
-                  className={`text-xs font-bold px-3 py-1 rounded-full border ${statusBadgeStyle}`}
+    <div className="fixed inset-0 z-[100] bg-white overflow-y-auto animate-fade-in">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Cabeçalho Padrão Aroma */}
+        <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-xs border border-stone-200/80 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-2">
+              <nav className="flex items-center space-x-1.5 text-xs text-stone-400 font-medium">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="hover:text-[#820b28] font-bold transition cursor-pointer"
                 >
-                  {trackingState.badgeLabel}
+                  Cardápio Digital
+                </button>
+                <span>/</span>
+                <span className="text-[#850D2C] font-semibold">Acompanhamento ao Vivo</span>
+              </nav>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1
+                  className="text-2xl sm:text-3xl font-normal text-[#35312F] tracking-tight"
+                  style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
+                >
+                  Acompanhar Pedido
+                </h1>
+
+                <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-stone-900 text-white">
+                  #{orderDisplayNumber}
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 font-semibold text-stone-600 bg-stone-100/80 px-2.5 py-0.5 rounded-full border border-stone-200/80 text-[11px]">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      trackingState.isActive ? 'bg-[#7e8b60] animate-ping' : 'bg-stone-400'
+                    }`}
+                  />
+                  <span>{trackingState.isActive ? 'Ao vivo' : 'Finalizado'}</span>
+                </span>
+
+                <span className="inline-flex items-center font-medium text-stone-500 bg-stone-100/80 px-2.5 py-0.5 rounded-full border border-stone-200/80 text-[11px]">
+                  {elapsed.text}
                 </span>
               </div>
-
-              <span className="text-xs font-semibold text-[#5A4B42] bg-[#FAF8F5] px-3 py-1 rounded-full border border-[#E2D9CF]">
-                {elapsed.text}
-              </span>
             </div>
 
-            {/* Bloco Hero com Ícone, Título Amarego e Descrição */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleManualRefresh}
+                disabled={isRefreshing}
+                className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-full text-xs font-bold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition shadow-2xs cursor-pointer disabled:opacity-60"
+                title="Atualizar status agora"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span>Atualizar</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenReceipt(order)}
+                className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-full text-xs font-semibold text-[#850D2C] bg-[#850D2C]/10 hover:bg-[#850D2C] hover:text-white border border-[#850D2C]/20 shadow-2xs transition cursor-pointer"
+              >
+                <Receipt className="w-3.5 h-3.5" />
+                <span>Ver Comprovante</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 h-8.5 px-4 rounded-full text-xs font-bold bg-[#820b28] hover:bg-[#680820] text-white shadow-xs transition cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Voltar ao Cardápio</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fechar acompanhamento"
+                className="p-2 rounded-full bg-stone-100/80 hover:bg-stone-200 text-stone-500 hover:text-stone-800 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Seletor caso existam vários pedidos ativos */}
+          {selectableOrders.length > 1 && (
+            <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2.5">
+              <span className="text-xs font-semibold text-stone-500">
+                Selecionar outro pedido em andamento:
+              </span>
+              <select
+                value={order.id}
+                onChange={(e) => onSelectOrder(e.target.value)}
+                className="text-xs font-bold bg-stone-50 text-[#35312F] border border-stone-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#820b28]/25 cursor-pointer"
+              >
+                {selectableOrders.map((ord) => {
+                  const num = ord.orderNumber
+                    ? String(ord.orderNumber).padStart(4, '0')
+                    : ord.id.slice(-5).toUpperCase();
+                  return (
+                    <option key={ord.id} value={ord.id}>
+                      Pedido #{num} • {ord.customerName} ({getOrderTrackingState(ord).badgeLabel})
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          )}
+        </div>
+
+        {/* Cartão Principal de Status & Linha do Tempo */}
+        <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-xs border border-stone-200/80 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="flex items-start gap-4">
               <div
-                className={`w-16 h-16 rounded-2xl border-2 flex items-center justify-center shrink-0 shadow-xs ${heroIconContainerStyle}`}
+                className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 ${heroIconContainerStyle}`}
               >
                 {renderHeroIcon()}
               </div>
 
-              <div className="space-y-1.5 flex-1">
-                <h1 className="font-['Amarego'] text-2xl sm:text-3xl text-[#2B1810] leading-tight">
+              <div className="space-y-1">
+                <h2
+                  className="text-xl sm:text-2xl font-normal text-[#35312F] leading-tight"
+                  style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
+                >
                   {trackingState.headline}
-                </h1>
-                <p className="text-sm text-[#5A4B42] leading-relaxed">
+                </h2>
+                <p className="text-xs sm:text-sm text-stone-500 leading-relaxed">
                   {trackingState.description}
                 </p>
-
-                <div className="pt-1.5 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-[#5C4033]">
-                  <span className="inline-flex items-center gap-1 bg-[#FAF8F5] px-2.5 py-1 rounded-lg border border-[#E2D9CF] font-medium">
-                    <User className="w-3.5 h-3.5 text-[#924529]" />
-                    <span>{order.customerName}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 bg-[#FAF8F5] px-2.5 py-1 rounded-lg border border-[#E2D9CF] font-medium">
-                    <MapPin className="w-3.5 h-3.5 text-[#7e8b60]" />
-                    <span>{order.tableOrTakeaway}</span>
-                  </span>
-                </div>
               </div>
             </div>
 
-            {/* Linha do Tempo de 4 Etapas (ou Alerta de Cancelamento) */}
-            {trackingState.isCanceled ? (
-              <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3">
-                <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                <div className="text-xs text-rose-900 space-y-1">
-                  <p className="font-bold">Pedido marcado como cancelado</p>
-                  <p className="text-rose-700">
-                    Caso tenha ocorrido algum engano ou precise refazer seu pedido, entre em contato com a equipe no balcão.
-                  </p>
-                </div>
+            <span
+              className={`self-start shrink-0 text-xs font-bold px-3 py-1 rounded-full border ${statusBadgeStyle}`}
+            >
+              {trackingState.badgeLabel}
+            </span>
+          </div>
+
+          {/* Informações do Cliente, Local e Pagamento */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200/80 text-stone-700 rounded-xl px-3 py-1.5 text-xs font-semibold">
+              <User className="w-3.5 h-3.5 text-[#924529]" />
+              <span>{order.customerName}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200/80 text-stone-700 rounded-xl px-3 py-1.5 text-xs font-semibold">
+              <MapPin className="w-3.5 h-3.5 text-[#7e8b60]" />
+              <span>{order.tableOrTakeaway}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200/80 text-stone-700 rounded-xl px-3 py-1.5 text-xs font-semibold">
+              <CreditCard className="w-3.5 h-3.5 text-[#850D2C]" />
+              <span>{order.paymentMethod}</span>
+            </span>
+          </div>
+
+          {/* Linha do Tempo em 4 Etapas (ou aviso de cancelamento) */}
+          {trackingState.isCanceled ? (
+            <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3">
+              <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+              <div className="text-xs text-rose-900 space-y-1">
+                <p className="font-bold">Pedido marcado como cancelado</p>
+                <p className="text-rose-700">
+                  Caso tenha ocorrido algum engano ou precise refazer seu pedido, fale com nossa equipe no balcão.
+                </p>
               </div>
-            ) : (
-              <div className="pt-2">
-                {/* Barra de Progresso */}
-                <div className="w-full h-2 rounded-full bg-stone-100 overflow-hidden mb-5">
-                  <div
-                    className="h-full rounded-full transition-all duration-700 ease-out"
-                    style={{
-                      width: `${trackingState.progressPercent}%`,
-                      background:
-                        order.status === 'pronto' || order.status === 'entregue'
-                          ? '#7e8b60'
-                          : 'linear-gradient(90deg, #820b28 0%, #c68e5b 100%)',
-                    }}
-                  />
-                </div>
+            </div>
+          ) : (
+            <div className="space-y-4 pt-1">
+              <div className="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-700 ease-out"
+                  style={{
+                    width: `${trackingState.progressPercent}%`,
+                    background:
+                      order.status === 'pronto' || order.status === 'entregue'
+                        ? '#7e8b60'
+                        : 'linear-gradient(90deg, #820b28 0%, #c68e5b 100%)',
+                  }}
+                />
+              </div>
 
-                {/* Etapas */}
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                  {steps.map((step, index) => {
-                    const isCompleted = trackingState.stepIndex > index || order.status === 'entregue';
-                    const isCurrent = trackingState.stepIndex === index && order.status !== 'entregue';
-                    const StepIcon = step.icon;
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+                {steps.map((step, index) => {
+                  const isCompleted =
+                    trackingState.stepIndex > index || order.status === 'entregue';
+                  const isCurrent =
+                    trackingState.stepIndex === index && order.status !== 'entregue';
+                  const StepIcon = step.icon;
 
-                    return (
+                  return (
+                    <div
+                      key={step.key}
+                      className={`flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 p-3.5 rounded-2xl border transition-all ${
+                        isCurrent
+                          ? currentStepCardStyle
+                          : isCompleted
+                          ? 'bg-[#7e8b60]/[0.06] border-[#7e8b60]/35'
+                          : 'bg-stone-50/60 border-stone-200/70 opacity-70'
+                      }`}
+                    >
                       <div
-                        key={step.key}
-                        className={`flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 p-3 rounded-2xl border transition-all ${
-                          isCurrent
-                            ? 'bg-[#FAF8F5] border-[#c68e5b] shadow-xs ring-2 ring-[#c68e5b]/20'
-                            : isCompleted
-                            ? 'bg-[#f6f8f0]/70 border-[#7e8b60]/30'
-                            : 'bg-stone-50/60 border-stone-100 opacity-65'
+                        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                          isCompleted
+                            ? 'bg-[#7e8b60] text-white'
+                            : isCurrent
+                            ? currentStepCircleBg
+                            : 'bg-white border border-stone-200 text-stone-400'
                         }`}
                       >
-                        <div
-                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                            isCompleted
-                              ? 'bg-[#7e8b60] text-white'
-                              : isCurrent
-                              ? 'bg-[#820b28] text-white ring-4 ring-[#820b28]/15'
-                              : 'bg-white border border-stone-200 text-stone-400'
+                        {isCompleted ? (
+                          <Check className="w-4 h-4 stroke-[3]" />
+                        ) : (
+                          <StepIcon className="w-4 h-4" />
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <p
+                          className={`text-xs font-extrabold ${
+                            isCurrent || isCompleted ? 'text-[#35312F]' : 'text-stone-500'
                           }`}
                         >
-                          {isCompleted ? (
-                            <Check className="w-4 h-4 stroke-[3]" />
-                          ) : (
-                            <StepIcon className="w-4 h-4" />
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <p
-                            className={`text-xs font-extrabold ${
-                              isCurrent || isCompleted ? 'text-[#2B1810]' : 'text-stone-500'
-                            }`}
-                          >
-                            {step.label}
-                          </p>
-                          <p className="text-[11px] text-[#7A6C62] truncate">
-                            {step.subtitle}
-                          </p>
-                        </div>
+                          {step.label}
+                        </p>
+                        <p className="text-[11px] text-stone-500 truncate">{step.subtitle}</p>
                       </div>
-                    );
-                  })}
-                </div>
+                    </div>
+                  );
+                })}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
-        {/* Detalhes e Itens do Pedido */}
-        <div className="bg-white rounded-[28px] border border-[#E2D9CF] shadow-sm p-6 space-y-4">
+        {/* Resumo dos Itens do Pedido */}
+        <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-stone-200/80 space-y-4">
           <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#5C4033]">
-              Itens do Pedido ({order.items.reduce((acc, item) => acc + item.quantity, 0)})
-            </h2>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#7A6C62]">
+            <div className="flex items-center gap-2">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#35312F]">
+                Itens do Pedido
+              </h3>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">
+                {totalItemsCount} {totalItemsCount === 1 ? 'item' : 'itens'}
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500">
               <CreditCard className="w-3.5 h-3.5 text-[#924529]" />
               <span>{order.paymentMethod}</span>
             </span>
@@ -392,16 +438,16 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-extrabold text-[#820b28] bg-[#820b28]/10 px-2 py-0.5 rounded-md shrink-0">
+                      <span className="text-xs font-extrabold text-[#850D2C] bg-[#850D2C]/10 px-2 py-0.5 rounded-md shrink-0">
                         {item.quantity}x
                       </span>
-                      <span className="text-sm font-bold text-[#2B1810] break-words">
+                      <span className="text-sm font-bold text-[#35312F] break-words">
                         {item.productName}
                       </span>
                     </div>
 
                     {showSizeSeparately && (
-                      <p className="text-xs text-[#7A6C62] pl-8">
+                      <p className="text-xs text-stone-500 pl-8">
                         Tamanho: {item.selectedSize}
                       </p>
                     )}
@@ -411,7 +457,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                         {item.selectedAddons.map((addon, aIdx) => (
                           <span
                             key={`${addon}_${aIdx}`}
-                            className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#FAF8F5] text-[#5C4033] border border-[#E2D9CF]"
+                            className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-50 text-stone-600 border border-stone-200"
                           >
                             + {addon}
                           </span>
@@ -426,7 +472,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                     )}
                   </div>
 
-                  <span className="text-sm font-extrabold text-[#2B1810] shrink-0">
+                  <span className="text-sm font-extrabold text-[#35312F] shrink-0">
                     {formatCurrencyBRL(item.subtotal || item.unitPrice * item.quantity)}
                   </span>
                 </div>
@@ -435,28 +481,28 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
           </div>
 
           {order.notes && (
-            <div className="rounded-xl bg-[#FAF8F5] border border-[#E2D9CF] px-3.5 py-2.5 text-xs text-[#5C4033]">
+            <div className="rounded-xl bg-stone-50 border border-stone-200/80 px-3.5 py-2.5 text-xs text-stone-700">
               <span className="font-bold text-[#924529]">Observação geral: </span>
               <span>{order.notes}</span>
             </div>
           )}
 
-          <div className="pt-3 border-t border-dashed border-[#D1C7BD] flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#5A4B42]">
+          <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
               Total Pago
             </span>
-            <span className="text-lg font-black text-[#2B1810]">
+            <span className="text-lg font-black text-[#35312F]">
               {formatCurrencyBRL(order.totalAmount)}
             </span>
           </div>
         </div>
 
-        {/* Botões de Ação no Rodapé */}
-        <div className="flex flex-col sm:flex-row gap-3 pb-6">
+        {/* Rodapé Mobile */}
+        <div className="sm:hidden flex flex-col gap-2.5 pb-4">
           <button
             type="button"
             onClick={() => onOpenReceipt(order)}
-            className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm text-[#5C4033] bg-white hover:bg-stone-50 border border-[#D7CCC8] shadow-sm transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full font-semibold text-xs text-[#850D2C] bg-[#850D2C]/10 hover:bg-[#850D2C] hover:text-white border border-[#850D2C]/20 transition cursor-pointer"
           >
             <Receipt className="w-4 h-4" />
             <span>Ver Comprovante</span>
@@ -465,7 +511,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm text-white bg-[#5C4033] hover:bg-[#4A3226] shadow-md transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full font-bold text-xs text-white bg-[#820b28] hover:bg-[#680820] shadow-xs transition cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar ao Cardápio</span>
