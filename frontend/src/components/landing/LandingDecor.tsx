@@ -30,15 +30,15 @@ export const AromaFourPointStar: React.FC<AromaFourPointStarProps> = ({
 );
 
 /**
- * Toldo listrado oficial Aroma (Vinho #820b28 e Creme #f6efdd com acabamento Verde Oliva #7e8b60).
+ * Toldo listrado oficial Aroma (Vinho #820b28 e Branco #ffffff com acabamento Verde Oliva #7e8b60).
  */
 export const AromaAwningBar: React.FC = () => {
   const stripes = Array.from({ length: 44 }, (_, idx) => idx);
 
   return (
     <div className="w-full select-none overflow-hidden" aria-hidden="true">
-      {/* Faixa superior pontilhada em Verde Oliva sobre Creme */}
-      <div className="w-full h-2.5 bg-[#f6efdd] flex items-center px-1 border-b border-[#7e8b60]/20">
+      {/* Faixa superior pontilhada em Verde Oliva sobre Branco */}
+      <div className="w-full h-2.5 bg-white flex items-center px-1 border-b border-[#7e8b60]/20">
         <div
           className="w-full h-1.5"
           style={{
@@ -49,7 +49,7 @@ export const AromaAwningBar: React.FC = () => {
       </div>
 
       {/* Arcos listrados do toldo */}
-      <div className="w-full flex bg-[#f6efdd]/60">
+      <div className="w-full flex bg-white/60">
         {stripes.map((idx) => {
           const isWine = idx % 2 === 0;
           return (
@@ -58,7 +58,7 @@ export const AromaAwningBar: React.FC = () => {
               className={`flex-1 min-w-[22px] sm:min-w-[28px] h-7 sm:h-9 rounded-b-full transition-colors ${
                 isWine
                   ? 'bg-[#820b28] shadow-[0_3px_6px_rgba(99,26,9,0.22)]'
-                  : 'bg-[#f6efdd] border-x border-b border-[#820b28]/10 shadow-[0_3px_6px_rgba(99,26,9,0.12)]'
+                  : 'bg-white border-x border-b border-[#820b28]/10 shadow-[0_3px_6px_rgba(99,26,9,0.12)]'
               }`}
             />
           );
@@ -75,7 +75,7 @@ export const AromaStarPatternStrip: React.FC<{ className?: string }> = ({
   className = '',
 }) => (
   <div
-    className={`w-full overflow-hidden bg-[#fbf7ee] border-y border-[#c68e5b]/25 ${className}`}
+    className={`w-full overflow-hidden bg-white border-y border-[#c68e5b]/25 ${className}`}
     aria-hidden="true"
   >
     <svg className="w-full h-24 sm:h-28 block" xmlns="http://www.w3.org/2000/svg">
@@ -118,7 +118,7 @@ export const AromaStarPatternStrip: React.FC<{ className?: string }> = ({
 );
 
 /**
- * Placa circular de fachada oficial Aroma (Creme #f6efdd + Borda Vinho #820b28 + Logotipo).
+ * Placa circular de fachada oficial Aroma (Branco #ffffff + Borda Vinho #820b28 + Logotipo).
  */
 export const AromaStorefrontSign: React.FC<{ className?: string }> = ({
   className = '',
@@ -126,7 +126,7 @@ export const AromaStorefrontSign: React.FC<{ className?: string }> = ({
   <div
     className={`relative inline-flex items-center justify-center rounded-full bg-[#631a09] p-1.5 sm:p-2 shadow-[0_18px_40px_rgba(99,26,9,0.22)] ${className}`}
   >
-    <div className="w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-[#f6efdd] border-[8px] border-[#820b28] flex flex-col items-center justify-center px-5 text-center shadow-inner relative">
+    <div className="w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-white border-[8px] border-[#820b28] flex flex-col items-center justify-center px-5 text-center shadow-inner relative">
       {/* Marca do grão/vapor em Vinho Aroma */}
       <div
         className="w-16 h-16 sm:w-20 sm:h-20 bg-[#820b28] mb-1 shrink-0"
@@ -172,7 +172,7 @@ export const AromaCurvedRibbon: React.FC<AromaCurvedRibbonProps> = ({
   const pathId = isTop ? 'aroma-ribbon-path-top' : 'aroma-ribbon-path-bottom';
   const ribbonFill = isTop ? '#c68e5b' : '#7e8b60';
   const borderStroke = isTop ? '#924529' : '#626d4a';
-  const textFill = isTop ? '#2b0a03' : '#f6efdd';
+  const textFill = isTop ? '#2b0a03' : '#ffffff';
   const label = isTop
     ? '✦ TORRA ESPECIAL ✦ FORNADA DIÁRIA ✦ AROMA CAFETERIA ✦ FEITO NA HORA ✦ TORRA ESPECIAL ✦ FORNADA DIÁRIA ✦'
     : '✦ CARDÁPIO ARTESANAL ✦ GRÃOS 100% ARÁBICA ✦ DOCES & SALGADOS ✦ AROMA CAFETERIA ✦ PEÇA ONLINE ✦';
@@ -262,11 +262,11 @@ const BADGE_PALETTE: Record<
   'wine' | 'caramel' | 'olive' | 'terracotta' | 'cream',
   { bg: string; text: string; sub: string }
 > = {
-  wine: { bg: '#820b28', text: '#f6efdd', sub: '#eddcc0' },
+  wine: { bg: '#820b28', text: '#ffffff', sub: '#ffffff' },
   caramel: { bg: '#c68e5b', text: '#2b0a03', sub: '#631a09' },
-  olive: { bg: '#7e8b60', text: '#f6efdd', sub: '#f6efdd' },
-  terracotta: { bg: '#924529', text: '#f6efdd', sub: '#eddcc0' },
-  cream: { bg: '#f6efdd', text: '#820b28', sub: '#631a09' },
+  olive: { bg: '#7e8b60', text: '#ffffff', sub: '#ffffff' },
+  terracotta: { bg: '#924529', text: '#ffffff', sub: '#ffffff' },
+  cream: { bg: '#ffffff', text: '#820b28', sub: '#631a09' },
 };
 
 const SCALLOP_FLOWER_PATH = (() => {

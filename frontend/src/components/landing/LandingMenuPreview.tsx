@@ -52,7 +52,7 @@ export const LandingMenuPreview: React.FC<LandingMenuPreviewProps> = ({
   return (
     <section
       id="cardapio-preview"
-      className="bg-[#f6efdd] py-16 sm:py-20 px-4 sm:px-6 lg:px-8"
+      className="bg-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-7xl mx-auto">
         {/* Cabeçalho da Vitrine */}
@@ -90,8 +90,8 @@ export const LandingMenuPreview: React.FC<LandingMenuPreviewProps> = ({
                   onClick={() => setSelectedCategory(cat)}
                   className={`font-montserrat shrink-0 px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer ${
                     isActive
-                      ? 'bg-[#820b28] text-[#f6efdd] shadow-sm'
-                      : 'bg-[#fbf7ee] text-[#631a09] border border-[#c68e5b]/35 hover:bg-white'
+                      ? 'bg-[#820b28] text-white shadow-sm'
+                      : 'bg-white text-[#631a09] border border-[#c68e5b]/35 hover:bg-stone-50'
                   }`}
                 >
                   {cat} ({countForCategory(cat)})
@@ -100,8 +100,8 @@ export const LandingMenuPreview: React.FC<LandingMenuPreviewProps> = ({
             })}
           </div>
 
-          {/* Sidebar Esquerda no Desktop (Referência 2 em Creme Aroma) */}
-          <aside className="hidden lg:block bg-[#fbf7ee] border border-[#c68e5b]/35 rounded-3xl p-5 shadow-xs">
+          {/* Sidebar Esquerda no Desktop */}
+          <aside className="hidden lg:block bg-white border border-[#c68e5b]/35 rounded-3xl p-5 shadow-xs">
             <h3 className="font-montserrat text-xs font-extrabold uppercase tracking-[0.18em] text-[#924529] mb-4 px-1">
               Categorias
             </h3>
@@ -117,15 +117,15 @@ export const LandingMenuPreview: React.FC<LandingMenuPreviewProps> = ({
                     onClick={() => setSelectedCategory(cat)}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#820b28] text-[#f6efdd] shadow-sm'
-                        : 'text-[#631a09] hover:bg-[#f6efdd]'
+                        ? 'bg-[#820b28] text-white shadow-sm'
+                        : 'text-[#631a09] hover:bg-stone-100/80'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <span
                         className={`w-4 h-4 rounded-sm flex items-center justify-center shrink-0 border ${
                           isActive
-                            ? 'bg-[#f6efdd] border-[#f6efdd] text-[#820b28]'
+                            ? 'bg-white border-white text-[#820b28]'
                             : 'border-[#c68e5b] bg-white'
                         }`}
                       >
@@ -138,8 +138,8 @@ export const LandingMenuPreview: React.FC<LandingMenuPreviewProps> = ({
                     <span
                       className={`font-montserrat text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
                         isActive
-                          ? 'bg-white/20 text-[#f6efdd]'
-                          : 'bg-[#f6efdd] text-[#924529]'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-stone-100 text-[#924529]'
                       }`}
                     >
                       {count}
@@ -162,13 +162,13 @@ export const LandingMenuPreview: React.FC<LandingMenuPreviewProps> = ({
                       key={product.id}
                       type="button"
                       onClick={() => onOpenMenu(product.category)}
-                      className="group text-left bg-[#fbf7ee] hover:bg-white border border-[#c68e5b]/30 hover:border-[#820b28]/40 rounded-3xl p-4 shadow-xs hover:shadow-[0_14px_30px_rgba(99,26,9,0.12)] transition-all duration-200 flex flex-col justify-between cursor-pointer"
+                      className="group text-left bg-white hover:bg-stone-50/40 border border-[#c68e5b]/30 hover:border-[#820b28]/40 rounded-3xl p-4 shadow-xs hover:shadow-[0_14px_30px_rgba(99,26,9,0.12)] transition-all duration-200 flex flex-col justify-between cursor-pointer"
                     >
                       <div>
                         {/* Área da Imagem */}
-                        <div className="relative w-full h-48 rounded-2xl bg-[#f6efdd] border border-[#c68e5b]/20 overflow-hidden flex items-center justify-center p-3">
+                        <div className="relative w-full h-48 rounded-2xl bg-stone-50/80 border border-[#c68e5b]/20 overflow-hidden flex items-center justify-center p-3">
                           {product.isWeeklySpecial && (
-                            <span className="font-montserrat absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#820b28] text-[#f6efdd] text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+                            <span className="font-montserrat absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#820b28] text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
                               <Sparkles className="w-3 h-3" />
                               Especial
                             </span>
@@ -223,7 +223,7 @@ export const LandingMenuPreview: React.FC<LandingMenuPreviewProps> = ({
               </div>
             ) : (
               /* Estado elegante enquanto produtos carregam ou categoria ainda vazia */
-              <div className="bg-[#fbf7ee] border border-[#c68e5b]/35 rounded-3xl p-10 text-center flex flex-col items-center justify-center min-h-[280px]">
+              <div className="bg-white border border-[#c68e5b]/35 rounded-3xl p-10 text-center flex flex-col items-center justify-center min-h-[280px]">
                 <div className="w-14 h-14 rounded-full bg-[#820b28]/10 text-[#820b28] flex items-center justify-center mb-3">
                   <Coffee className="w-7 h-7" />
                 </div>
@@ -241,7 +241,7 @@ export const LandingMenuPreview: React.FC<LandingMenuPreviewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenMenu(effectiveCategory)}
-                className="font-montserrat inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#820b28] hover:bg-[#6b0820] active:scale-[0.98] text-[#f6efdd] text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_8px_22px_rgba(130,11,40,0.28)] transition cursor-pointer"
+                className="font-montserrat inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#820b28] hover:bg-[#6b0820] active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_8px_22px_rgba(130,11,40,0.28)] transition cursor-pointer"
               >
                 <span>Abrir Cardápio Completo</span>
                 <ArrowRight className="w-4 h-4" />

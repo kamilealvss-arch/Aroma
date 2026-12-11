@@ -1,0 +1,1116 @@
+/* ==========================================================================
+   AROMA — CARDÁPIO INTERATIVO 3D EMBARCADO NA LANDING PAGE (FUNDO REMOVIDO)
+   Escopado estritamente sob #flordemim-rascunho.aroma-planner-embedded
+   ========================================================================== */
+
+#flordemim-rascunho.aroma-planner-embedded {
+  --aroma-burgundy: #820b28;
+  --aroma-burgundy-dark: #680820;
+  --aroma-blush: #f6e7ea;
+  --aroma-blush-soft: #faf0f2;
+  --aroma-terracotta: #924529;
+  --aroma-caramel: #c58d59;
+  --aroma-gold: #dfc29a;
+  --aroma-sage: #7e8b60;
+  --aroma-sage-light: #93a372;
+  --aroma-sage-deep: #626d4a;
+  --aroma-cream: #fbf7ee;
+  --aroma-espresso: #2b1810;
+  --aroma-muted: #6c5a52;
+
+  /* Tipografia */
+  --font-amarego: "Amarego", "Playfair Display", Georgia, serif;
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-script: "Pinyon Script", "Cormorant Garamond", cursive;
+
+  /* Geometria A4 fixa (96 DPI exatos: 210mm x 297mm) */
+  --page-w: 794px;
+  --page-h: 1123px;
+  --spread-gap: 24px;
+
+  /* UI Chrome */
+  --ui-border: rgba(251, 247, 238, 0.12);
+  --ui-text: #631a09;
+  --ui-muted: #6c5a52;
+
+  background: transparent;
+  background-image: none;
+  min-height: auto;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  position: relative;
+  overflow: visible;
+  color: #631a09;
+  font-family: 'Noto Serif', Georgia, serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#flordemim-rascunho.aroma-planner-embedded * {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   ESTILOS INTERNOS DAS PÁGINAS A4 EDITORIAL VINHO & ROSÉ (ESCOPADOS)
+   ========================================================================== */
+#flordemim-rascunho.aroma-planner-embedded .menu-page {
+  width: var(--page-w);
+  height: var(--page-h);
+  min-width: var(--page-w);
+  min-height: var(--page-h);
+  max-width: var(--page-w);
+  max-height: var(--page-h);
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .prod-img-cutout {
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(43, 24, 16, 0.2));
+}
+
+#flordemim-rascunho.aroma-planner-embedded .prod-img-photo {
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 10px 16px rgba(43, 24, 16, 0.2);
+}
+
+/* ==========================================================================
+   CARDÁPIO EDITORIAL VINHO & ROSÉ — TIPOGRAFIA AMPLIADA E SUPER LEGÍVEL
+   ========================================================================== */
+#flordemim-rascunho.aroma-planner-embedded .v1-page {
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-page.v1-light {
+  padding: 0;
+  background: linear-gradient(160deg, #faf0f2 0%, #f5e4e7 100%);
+  color: var(--aroma-burgundy);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-page.v1-dark {
+  padding: 18px;
+  background: var(--aroma-sage);
+  color: var(--aroma-cream);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-frame {
+  flex: 1;
+  border: none;
+  padding: 24px 32px 18px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-light .v1-frame {
+  background: transparent;
+  padding: 38px 46px 26px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-dark .v1-frame {
+  background: linear-gradient(160deg, #8b0d2c 0%, #750923 100%);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-page-num {
+  position: absolute;
+  top: 13px;
+  left: 18px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-light .v1-page-num {
+  top: 22px;
+  left: 26px;
+}
+
+/* CABEÇALHO EDITORIAL — Playfair Display clássica e nítida */
+#flordemim-rascunho.aroma-planner-embedded .v1-header {
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-script-sub {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  margin: 5px 0 4px;
+  opacity: 0.88;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-dark .v1-script-sub {
+  color: var(--aroma-gold);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: 0.04em;
+  line-height: 1.06;
+  text-transform: uppercase;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-divider-line {
+  width: 78px;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.38;
+  margin: 9px auto 0;
+}
+
+/* ==========================================================================
+   GALERIA DE IMAGENS (PÁGINA ESQUERDA — 2 COLUNAS ESPAÇOSAS E GRANDES!)
+   ========================================================================== */
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 24px;
+  flex: 1;
+  align-content: center;
+  position: relative;
+  z-index: 2;
+  padding-bottom: 84px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid.grid-4 {
+  gap: 36px 26px;
+  align-content: center;
+  padding-top: 0;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid.grid-4 .v1-photo-wrap {
+  width: 236px;
+  height: 236px;
+  margin-bottom: 12px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid.grid-4 .v1-photo-halo {
+  width: 206px;
+  height: 206px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid.grid-4 .v1-photo-wrap img {
+  width: 224px;
+  height: 224px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid.grid-8 {
+  gap: 10px 20px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-photo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px;
+}
+
+/* Tamanho padrão (4, 5 ou 6 itens) */
+#flordemim-rascunho.aroma-planner-embedded .v1-photo-wrap {
+  width: 172px;
+  height: 172px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-photo-halo {
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: rgba(126, 139, 96, 0.08);
+  border: 1.5px dashed rgba(126, 139, 96, 0.45);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-photo-wrap img {
+  width: 162px;
+  height: 162px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Grid de 7 itens (2x4 — Folhados: fotos levemente mais compactas, textos padronizados) */
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid.grid-8 .v1-photo-wrap {
+  width: 126px;
+  height: 126px;
+  margin-bottom: 4px;
+}
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid.grid-8 .v1-photo-halo {
+  width: 108px;
+  height: 108px;
+}
+#flordemim-rascunho.aroma-planner-embedded .v1-gallery-grid.grid-8 .v1-photo-wrap img {
+  width: 118px;
+  height: 118px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-num-badge {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--aroma-burgundy);
+  color: var(--aroma-cream);
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+/* NOMES E PREÇOS PADRONIZADOS EM TODAS AS LÂMINAS */
+#flordemim-rascunho.aroma-planner-embedded .v1-photo-name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--aroma-espresso);
+  max-width: 290px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-photo-price {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--aroma-burgundy);
+  margin-top: 3px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-editorial-filler {
+  border: none;
+  background: transparent;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-filler-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--aroma-terracotta);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-filler-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.32;
+  color: var(--aroma-espresso);
+}
+
+/* ==========================================================================
+   LISTA DE DESCRIÇÕES (PÁGINA DIREITA — 100% PADRONIZADA EM TODAS AS FOLHAS!)
+   ========================================================================== */
+#flordemim-rascunho.aroma-planner-embedded .v1-menu-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 18px;
+  position: relative;
+  z-index: 2;
+  padding-bottom: 84px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-group-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--aroma-gold);
+  border-bottom: 1.5px solid rgba(223, 194, 154, 0.45);
+  padding-bottom: 5px;
+  margin-bottom: 12px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-item {
+  margin-bottom: 14px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-item:last-child {
+  margin-bottom: 0;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-item-name {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--aroma-cream);
+  line-height: 1.12;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-item-num {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--aroma-gold);
+  margin-right: 9px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-item-price {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--aroma-gold);
+  white-space: nowrap;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-item-sizes-row {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--aroma-gold);
+  opacity: 0.94;
+  padding-left: 30px;
+  margin-top: 2px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-item-desc {
+  color: #fbf7ee;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 500;
+  margin-top: 3px;
+  padding-left: 30px;
+}
+
+/* Apenas espaçamento vertical levemente ajustado na folha de 7 itens (mesmos tamanhos de fonte!) */
+#flordemim-rascunho.aroma-planner-embedded .v1-menu-list.density-7 {
+  gap: 12px;
+}
+#flordemim-rascunho.aroma-planner-embedded .v1-menu-list.density-7 .v1-group-title {
+  margin-bottom: 9px;
+}
+#flordemim-rascunho.aroma-planner-embedded .v1-menu-list.density-7 .v1-item {
+  margin-bottom: 10px;
+}
+#flordemim-rascunho.aroma-planner-embedded .v1-menu-list.density-7 .v1-item-desc {
+  line-height: 1.28;
+}
+
+/* ÍCONES ILUSTRADOS — POSIÇÃO E TAMANHO PERSONALIZADOS POR PÁGINA */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon {
+  position: absolute;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.94;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Pág. 02 — Cafés (canto inferior direito, grande) */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-01 {
+  bottom: 94px;
+  right: 22px;
+  width: 245px;
+  height: auto;
+}
+
+/* Pág. 04 — Matcha (canto inferior direito, braços saindo da borda direita) */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-02 {
+  bottom: 90px;
+  right: 0;
+  width: 255px;
+  height: auto;
+}
+
+/* Pág. 06 — Folhados (canto inferior esquerdo) */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-03 {
+  bottom: 48px;
+  left: 4px;
+  width: 246px;
+  height: auto;
+}
+
+/* Pág. 08 — Salgados (canto inferior esquerdo, grande) */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-04 {
+  bottom: 106px;
+  left: 26px;
+  width: 240px;
+  height: auto;
+}
+
+/* Pág. 10 — Bolos (centralizado grande acima de "Bolos") */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-05 {
+  bottom: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 295px;
+  height: auto;
+}
+
+/* Pág. 12 — Donuts & Roll (canto inferior direito, grande) */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-06 {
+  bottom: 72px;
+  right: 16px;
+  width: 235px;
+  height: auto;
+}
+
+/* Pág. 14 — Cookies (centralizado grande acima de "Cookies") */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-07 {
+  bottom: 118px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 235px;
+  width: auto;
+}
+
+/* Pág. 16 — Sucos (centralizado grande acima de "Sucos") */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-08 {
+  bottom: 152px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: auto;
+}
+
+/* Pág. 18 — Chás (centralizado grande acima de "Bebidas") */
+#flordemim-rascunho.aroma-planner-embedded .v1-corner-icon.icon-09 {
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 300px;
+  height: auto;
+}
+
+/* MARCA AROMA NA CAPA — FONTE OFICIAL AMAREGO (Inicial Maiúscula, igual ao site) */
+#flordemim-rascunho.aroma-planner-embedded .v1-cover-brand {
+  font-family: var(--font-amarego);
+  font-weight: 400;
+  font-size: 64px;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-transform: none;
+}
+
+/* PALAVRA INFERIOR COM A FONTE OFICIAL AMAREGO (Primeira Letra Maiúscula — 100% legível!) */
+#flordemim-rascunho.aroma-planner-embedded .v1-bleed-brand {
+  position: absolute;
+  bottom: -6px;
+  left: 14px;
+  right: 14px;
+  text-align: center;
+  font-family: var(--font-amarego);
+  font-size: 94px;
+  line-height: 0.96;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  pointer-events: none;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-bleed-brand.size-lg {
+  font-size: 106px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-bleed-brand.size-sm {
+  font-size: 80px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-light .v1-bleed-brand {
+  color: var(--aroma-burgundy);
+  opacity: 0.94;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-dark .v1-bleed-brand {
+  color: var(--aroma-cream);
+  opacity: 0.94;
+}
+
+/* CAPA & CONTRA-CAPA */
+#flordemim-rascunho.aroma-planner-embedded .v1-cover-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding-bottom: 84px;
+  position: relative;
+  z-index: 2;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-cover-logo {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-dark .v1-cover-logo {
+  filter: brightness(0) invert(1);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-cover-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 25px;
+  max-width: 500px;
+  line-height: 1.45;
+  color: var(--aroma-espresso);
+  margin-top: 8px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-cover-address {
+  margin-top: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.9;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-cover-index {
+  width: 88%;
+  margin-top: 10px;
+  border-top: 1px solid rgba(223, 194, 154, 0.45);
+  border-bottom: 1px solid rgba(223, 194, 154, 0.45);
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-cover-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* NOVA CAPA V1 — MEDALHÃO ONDULADO SOBRE LISTRAS VINHO & VERDE AROMA */
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-cover {
+  background: repeating-linear-gradient(
+    90deg,
+    #6d0821 0px,
+    #6d0821 36px,
+    #7e8b60 36px,
+    #7e8b60 72px
+  );
+  background-position: center center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-wrap {
+  position: relative;
+  width: 718px;
+  height: 1032px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 16px 32px rgba(40, 4, 14, 0.3));
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-inner {
+  position: relative;
+  z-index: 3;
+  width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  color: #780a24;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-sub {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  color: #626d4a;
+  text-align: center;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-logo {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  filter: brightness(0) saturate(100%) invert(11%) sepia(67%) saturate(4650%) hue-rotate(335deg) brightness(86%) contrast(106%);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-word {
+  font-family: var(--font-amarego);
+  font-size: 98px;
+  line-height: 0.92;
+  color: #780a24;
+  text-align: center;
+  padding-right: 8px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-divider {
+  width: 96px;
+  height: 2px;
+  background: #7e8b60;
+  margin: 4px auto;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-medallion-quote {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.4;
+  color: #46101d;
+  max-width: 380px;
+  margin: 6px auto 0;
+  text-align: center;
+}
+
+/* --- 3D Planner Stage (Fundo removido para integrar ao fundo branco da LP) --- */
+#flordemim-rascunho.aroma-planner-embedded .planner-stage {
+  --W: min(44vw, calc((100vh - 180px) / 1.41436), 540px);
+  --H: calc(var(--W) * 1.41436);
+  --tabw: 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  font-family: 'Noto Serif', Georgia, serif;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .planner-hint {
+  color: #631a09;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 18px;
+  text-align: center;
+  margin: 2px 0 14px;
+  min-height: 26px;
+  letter-spacing: 0.2px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .bookwrap {
+  position: relative;
+  margin: 0 auto;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .book {
+  position: relative;
+  width: calc(var(--W) * 2 + var(--tabw) * 2);
+  height: var(--H);
+  perspective: 2600px;
+  transition: transform 0.9s cubic-bezier(0.6, 0.05, 0.3, 1);
+  margin: 0 auto;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .book.closed {
+  transform: translateX(calc(var(--W) * -0.5));
+}
+
+#flordemim-rascunho.aroma-planner-embedded .book.closedback {
+  transform: translateX(calc(var(--W) * 0.5));
+}
+
+#flordemim-rascunho.aroma-planner-embedded .book-in {
+  position: absolute;
+  left: var(--tabw);
+  top: 0;
+  width: calc(var(--W) * 2);
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 75% 50%;
+  transition: transform 1s cubic-bezier(0.6, 0.05, 0.3, 1);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .book-in.showback {
+  transform: rotateY(180deg);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .shadow {
+  position: absolute;
+  top: 0;
+  width: var(--W);
+  height: 100%;
+  border-radius: 4px;
+  box-shadow: 0 18px 36px rgba(43, 10, 3, 0.22), 0 4px 12px rgba(43, 10, 3, 0.14);
+  transition: opacity 0.6s;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .shadow.r {
+  left: 50%;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .shadow.l {
+  left: 0;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .book.closed .shadow.l,
+#flordemim-rascunho.aroma-planner-embedded .book.closedback .shadow.r {
+  opacity: 0;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--W);
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.6, 0.05, 0.3, 1);
+  cursor: pointer;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .leaf.flipped {
+  transform: rotateY(-180deg);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: #f6f0e2;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-radius: 2px 6px 6px 2px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .face.back {
+  transform: rotateY(180deg);
+  border-radius: 6px 2px 2px 6px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.05) 7%, transparent 14%);
+  z-index: 5;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .face.back::after {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.05) 7%, transparent 14%);
+}
+
+/* Espiral central metálica DOURADA */
+#flordemim-rascunho.aroma-planner-embedded .spiral {
+  position: absolute;
+  left: calc(50% - 14px);
+  top: 1.5%;
+  height: 97%;
+  width: 28px;
+  z-index: 900;
+  pointer-events: none;
+  transform: translateZ(2px);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 6px,
+    #7a5414 6px 7.5px,
+    #d4a23d 7.5px 9.2px,
+    #fff3bf 9.2px 11.2px,
+    #dfb04b 11.2px 12.6px,
+    #7a5414 12.6px 14px,
+    transparent 14px 21px
+  );
+  border-radius: 14px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.42));
+  opacity: 0.98;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .tabbar {
+  display: none !important;
+}
+
+/* Escala pixel-perfect A4 (794x1123) dentro da face 3D */
+#flordemim-rascunho.aroma-planner-embedded .face.aroma-face {
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .aroma-face-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .aroma-face-clip .menu-page {
+  width: 794px;
+  height: 1123px;
+  min-width: 794px;
+  min-height: 1123px;
+  max-width: 794px;
+  max-height: 1123px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(var(--aroma-scale, 0.5));
+  transform-origin: top left;
+  box-shadow: none;
+  border-radius: 0;
+  pointer-events: none;
+  font-family: var(--font-sans);
+  line-height: 1.25;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page h1,
+#flordemim-rascunho.aroma-planner-embedded .menu-page h2,
+#flordemim-rascunho.aroma-planner-embedded .menu-page h3 {
+  font-family: var(--font-heading);
+  color: inherit;
+  margin: 0;
+  line-height: 1.08;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page p {
+  margin: 0;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page img {
+  max-width: none;
+  display: inline-block;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-group-title {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-item {
+  margin-bottom: 13px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-item-name {
+  font-size: 24px;
+  line-height: 1.12;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-item-num {
+  font-size: 13px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-item-price {
+  font-size: 19.5px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-item-sizes-row {
+  font-size: 13px;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-item-desc {
+  font-size: 14.5px;
+  line-height: 1.32;
+  font-weight: 400;
+  opacity: 0.92;
+  margin-top: 3px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-menu-list.density-7 .v1-item {
+  margin-bottom: 9px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .menu-page .v1-menu-list.density-7 .v1-item-desc {
+  font-size: 14px;
+  line-height: 1.28;
+}
+
+/* Contra-capa traseira listrada fechando o caderninho */
+#flordemim-rascunho.aroma-planner-embedded .v1-back-stripes {
+  background: repeating-linear-gradient(
+    90deg,
+    #6d0821 0px,
+    #6d0821 36px,
+    #7e8b60 36px,
+    #7e8b60 72px
+  );
+  background-position: center center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .v1-back-seal {
+  background: #f6efdd;
+  border: 2.5px solid #780a24;
+  box-shadow: 0 0 0 8px #f6efdd, 0 14px 30px rgba(30, 4, 12, 0.35);
+  border-radius: 50%;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* Botões de navegação de alto contraste no fundo branco */
+#flordemim-rascunho.aroma-planner-embedded .nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .nav button {
+  background: #820b28;
+  color: #ffffff;
+  border: 1.5px solid #820b28;
+  font: 600 13px 'Noto Serif', serif;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+#flordemim-rascunho.aroma-planner-embedded .nav button:hover:not(:disabled) {
+  background: #7e8b60;
+  border-color: #7e8b60;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+#flordemim-rascunho.aroma-planner-embedded .nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Mobile: página única centralizada com flip 3D limpo */
+@media (max-width: 760px) {
+  #flordemim-rascunho.aroma-planner-embedded .planner-stage {
+    --tabw: 0px;
+    --W: min(88vw, 380px);
+    --H: calc(var(--W) * 1.41436);
+    padding: 4px 0 12px;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .bookwrap {
+    position: relative;
+    width: var(--W);
+    margin: 0 auto;
+    perspective: 1600px;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .book {
+    width: var(--W) !important;
+    transform: none !important;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 4px 8px 8px 4px;
+    box-shadow: 0 14px 28px rgba(43, 10, 3, 0.22);
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .book-in {
+    left: 0 !important;
+    transition: none !important;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .leaf {
+    transition: none !important;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .leaf.flipped .face.front {
+    visibility: hidden;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .leaf:not(.flipped) .face.back {
+    visibility: hidden;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .bookwrap .book.turn {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    pointer-events: none;
+    transform-origin: left center;
+    transition: transform 0.62s cubic-bezier(0.45, 0.05, 0.55, 0.95) !important;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .bookwrap .book.turn.bwd {
+    transform-origin: right center;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .bookwrap .book.turn.fwd {
+    transform: rotateY(-110deg) !important;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .bookwrap .book.turn.bwd {
+    transform: rotateY(110deg) !important;
+  }
+
+  #flordemim-rascunho.aroma-planner-embedded .spiral {
+    width: 14px;
+    left: calc(50% - 7px);
+  }
+}

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Coffee, Croissant, Sparkles, Cake, UtensilsCrossed, Check } from 'lucide-react';
 import { Product } from '../../../../shared/types/index.ts';
 import { formatCurrencyBRL } from '../../../../shared/logic/cafeRules.ts';
-import { AromaFourPointStar } from './LandingDecor.tsx';
 
 interface LandingWeeklySectionProps {
   weeklySpecial?: Product;
@@ -88,7 +87,7 @@ export const LandingWeeklySection: React.FC<LandingWeeklySectionProps> = ({
   // Converte getDay() (0=Dom..6=Sáb) para índice da grade (0=Seg..6=Dom)
   const jsDay = new Date().getDay();
   const todayIndex = jsDay === 0 ? 6 : jsDay - 1;
-  const rings = Array.from({ length: 14 }, (_, idx) => idx);
+  const punchHoles = Array.from({ length: 16 }, (_, idx) => idx);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,159 +102,152 @@ export const LandingWeeklySection: React.FC<LandingWeeklySectionProps> = ({
       className="relative bg-[#820b28] py-16 sm:py-20 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-5xl mx-auto">
-        {/* Card Estilo Folha de Caderno Espiral */}
-        <div className="relative bg-[#f6efdd] rounded-2xl shadow-[0_24px_60px_rgba(43,10,3,0.38)] border border-[#c68e5b]/35 pt-11 pb-8 px-4 sm:px-8 md:px-10">
-          {/* Argolas Espirais do Topo */}
+        {/* Folha de Caderno Retangular Branca com Furos Espirais Perfurados */}
+        <div className="relative bg-white rounded-none shadow-[0_24px_56px_rgba(43,10,3,0.34)]">
+          {/* Tira Superior Perfurada do Caderno (fendas + furos circulares deixando ver o fundo vermelho) */}
           <div
-            className="absolute -top-3.5 left-4 right-4 flex items-center justify-between pointer-events-none px-2 sm:px-6"
+            className="flex w-full h-[44px] sm:h-[48px] bg-white select-none pointer-events-none px-1 sm:px-2"
             aria-hidden="true"
           >
-            {rings.map((ring) => (
-              <div key={ring} className="flex flex-col items-center">
-                <div className="w-2.5 h-6 rounded-full bg-gradient-to-b from-[#eddcc0] via-[#c68e5b] to-[#924529] shadow-xs" />
-                <div className="w-4 h-4 -mt-1.5 rounded-full bg-[#820b28] ring-2 ring-[#c68e5b]/30" />
+            {punchHoles.map((holeIdx) => (
+              <div
+                key={holeIdx}
+                className={`flex-1 relative justify-center ${
+                  holeIdx >= 12
+                    ? 'hidden md:flex'
+                    : holeIdx >= 9
+                    ? 'hidden sm:flex'
+                    : 'flex'
+                }`}
+              >
+                <span className="absolute top-0 w-[7px] sm:w-[8px] h-[14px] sm:h-[16px] bg-[#820b28]" />
+                <span className="absolute top-[10px] sm:top-[11px] w-[26px] h-[26px] sm:w-[30px] sm:h-[30px] rounded-full bg-[#820b28]" />
               </div>
             ))}
           </div>
 
-          {/* Cabeçalho Interno do Caderno */}
-          <div className="text-center mb-7">
-            <span className="font-montserrat inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold tracking-[0.2em] uppercase text-[#924529]">
-              <AromaFourPointStar size={11} color="#7e8b60" />
-              Programação &amp; Fornadas da Casa
-              <AromaFourPointStar size={11} color="#7e8b60" />
-            </span>
-            <h2 className="font-amarego text-3xl sm:text-5xl text-[#631a09] mt-1.5 tracking-tight">
-              Esta Semana na Aroma
-            </h2>
-          </div>
+          <div className="pt-5 pb-9 sm:pb-11 px-5 sm:px-10 md:px-12">
+            {/* Cabeçalho Editorial da Folha */}
+            <div className="text-center mb-8">
+              <span className="font-montserrat inline-block text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#820b28]/80">
+                Programação &amp; Fornadas da Casa
+              </span>
+              <h2 className="font-editorial-serif font-semibold uppercase tracking-[0.06em] text-2xl sm:text-4xl text-[#820b28] mt-1">
+                ESTA SEMANA NA AROMA
+              </h2>
+            </div>
 
-          {/* Grade Semanal de 7 Dias */}
-          <div className="overflow-x-auto scrollbar-none pb-2">
-            <div className="grid grid-cols-7 min-w-[700px] border-2 border-[#631a09]/80 rounded-xl overflow-hidden bg-[#fbf7ee]">
-              {WEEK_SCHEDULE.map((slot, idx) => {
-                const Icon = slot.icon;
-                const isToday = idx === todayIndex;
-                const isFirstBlock = idx === 0 && !weeklySpecial;
-                const displayTitle =
-                  slot.isSpecialSlot && weeklySpecial ? weeklySpecial.name : slot.title;
+            {/* Grade Semanal de 7 Dias (overflow-visible permite o círculo oval transbordar acima e abaixo) */}
+            <div className="overflow-x-auto scrollbar-none py-5 -my-3">
+              <div className="grid grid-cols-7 min-w-[700px] border-[1.5px] border-[#631a09] rounded-none bg-white overflow-visible">
+                {WEEK_SCHEDULE.map((slot, idx) => {
+                  const Icon = slot.icon;
+                  const isToday = idx === todayIndex;
+                  const isFirstBlock = idx === 0;
+                  const displayTitle =
+                    slot.isSpecialSlot && weeklySpecial ? weeklySpecial.name : slot.title;
 
-                return (
-                  <button
-                    key={slot.shortDay}
-                    type="button"
-                    onClick={() =>
-                      onOpenMenu(
-                        slot.isSpecialSlot && weeklySpecial
-                          ? weeklySpecial.category
-                          : slot.category
-                      )
-                    }
-                    className={`relative flex flex-col items-center justify-between text-center p-3 sm:p-3.5 min-h-[172px] border-r last:border-r-0 border-[#631a09]/25 transition-colors cursor-pointer group ${
-                      isFirstBlock
-                        ? 'bg-[#631a09] text-[#f6efdd] hover:bg-[#471206]'
-                        : 'hover:bg-[#f6efdd]/90 text-[#2b0a03]'
-                    }`}
-                  >
-                    {/* Círculo Oval Desenhado à Mão no Dia Atual (Ref. 1 em Verde Oliva Aroma) */}
-                    {isToday && (
-                      <svg
-                        viewBox="0 0 120 170"
-                        fill="none"
-                        className="pointer-events-none absolute inset-0 w-full h-full z-20 p-0.5"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M 18 14 C 58 2, 108 16, 113 84 C 117 148, 66 168, 20 156 C 4 148, 3 44, 24 22"
-                          stroke={isFirstBlock ? '#c68e5b' : '#7e8b60'}
-                          strokeWidth="3.2"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                    )}
-
-                    {/* Topo do Dia */}
-                    <div className="w-full flex items-center justify-between font-montserrat text-[10px] font-extrabold tracking-wider">
-                      <span
-                        className={
-                          isFirstBlock ? 'text-[#eddcc0]' : 'text-[#820b28]'
-                        }
-                      >
-                        {slot.shortDay}
-                      </span>
-                      <span
-                        className={`text-[9px] font-bold ${
-                          isFirstBlock ? 'text-[#c68e5b]' : 'text-[#7e8b60]'
-                        }`}
-                      >
-                        {isToday ? 'HOJE' : slot.tag.split(' ')[0]}
-                      </span>
-                    </div>
-
-                    {/* Ícone Central + Título */}
-                    <div className="my-2 flex flex-col items-center">
-                      <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center mb-2 transition-transform group-hover:scale-110 ${
-                          isFirstBlock
-                            ? 'bg-[#820b28] text-[#f6efdd]'
-                            : slot.isSpecialSlot
-                            ? 'bg-[#820b28] text-[#f6efdd]'
-                            : 'bg-[#7e8b60]/15 text-[#7e8b60]'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <span className="font-montserrat text-xs font-bold leading-snug line-clamp-2">
-                        {displayTitle}
-                      </span>
-                      {slot.isSpecialSlot && weeklySpecial && (
-                        <span className="mt-1 font-montserrat text-[11px] font-extrabold text-[#820b28]">
-                          {formatCurrencyBRL(weeklySpecial.price)}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Rodapé de Horário */}
-                    <span
-                      className={`font-montserrat text-[10px] font-semibold ${
-                        isFirstBlock ? 'text-[#eddcc0]/80' : 'text-[#631a09]/70'
+                  return (
+                    <button
+                      key={slot.shortDay}
+                      type="button"
+                      onClick={() =>
+                        onOpenMenu(
+                          slot.isSpecialSlot && weeklySpecial
+                            ? weeklySpecial.category
+                            : slot.category
+                        )
+                      }
+                      className={`relative flex flex-col items-center justify-between text-center p-3 sm:p-3.5 min-h-[168px] border-r last:border-r-0 border-[#631a09]/55 transition-colors cursor-pointer group ${
+                        isFirstBlock
+                          ? 'bg-[#6b0a20] text-white hover:bg-[#550719]'
+                          : 'bg-white hover:bg-[#f6f8f0]/60 text-[#631a09]'
                       }`}
                     >
-                      {slot.hours}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                      {/* Círculo Oval Desenhado à Mão no Dia Atual transbordando a borda da célula */}
+                      {isToday && (
+                        <svg
+                          viewBox="0 0 130 190"
+                          fill="none"
+                          className="pointer-events-none absolute -inset-x-1.5 -inset-y-4 w-[calc(100%+12px)] h-[calc(100%+32px)] z-20"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M 24 16 C 65 2, 118 18, 122 95 C 126 168, 72 186, 22 174 C 4 164, 3 50, 26 24"
+                            stroke={isFirstBlock ? '#e8ecde' : '#7e8b60'}
+                            strokeWidth="2.8"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      )}
 
-          {/* Selo do Especial da Semana + CTA Central */}
-          <div className="mt-6 flex flex-col items-center gap-3">
-            {weeklySpecial && (
-              <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-[#c68e5b]/20 border border-[#c68e5b]/50 text-[#631a09] font-montserrat text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5 text-[#820b28]" />
-                <span>
-                  Destaque da Semana: <strong>{weeklySpecial.name}</strong> por{' '}
-                  <strong className="text-[#820b28]">
-                    {formatCurrencyBRL(weeklySpecial.price)}
-                  </strong>
-                </span>
+                      {/* Topo do Dia */}
+                      <div className="w-full flex items-center justify-between font-montserrat text-[9px] font-bold uppercase tracking-wider">
+                        <span className={isFirstBlock ? 'text-white/95' : 'text-[#820b28]'}>
+                          {slot.shortDay}
+                        </span>
+                        <span className={isFirstBlock ? 'text-white/80' : 'text-[#631a09]/75'}>
+                          ({isToday ? 'HOJE' : slot.tag.split(' ')[0]})
+                        </span>
+                      </div>
+
+                      {/* Ícone Direto no Papel + Título Sublinhado */}
+                      <div className="my-2 flex flex-col items-center">
+                        <Icon
+                          className={`w-6 h-6 mb-2 transition-transform group-hover:scale-110 ${
+                            isFirstBlock
+                              ? 'text-white'
+                              : slot.isSpecialSlot
+                              ? 'text-[#820b28]'
+                              : 'text-[#7e8b60]'
+                          }`}
+                        />
+                        <span
+                          className={`font-editorial-serif text-xs sm:text-[13px] font-semibold leading-snug underline underline-offset-2 line-clamp-2 ${
+                            isFirstBlock
+                              ? 'text-white decoration-white/60'
+                              : 'text-[#820b28] decoration-[#820b28]/55'
+                          }`}
+                        >
+                          {displayTitle}
+                        </span>
+                        {slot.isSpecialSlot && weeklySpecial && (
+                          <span className="mt-1 font-montserrat text-[11px] font-extrabold text-[#631a09]">
+                            {formatCurrencyBRL(weeklySpecial.price)}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Rodapé de Horário */}
+                      <span
+                        className={`font-montserrat text-[10px] font-medium ${
+                          isFirstBlock ? 'text-white/85' : 'text-[#631a09]/75'
+                        }`}
+                      >
+                        {slot.hours}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
 
-            <button
-              type="button"
-              onClick={() => onOpenMenu(weeklySpecial?.category)}
-              className="font-montserrat px-7 py-3 rounded-full bg-[#820b28] hover:bg-[#6b0820] active:scale-[0.98] text-[#f6efdd] text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_6px_18px_rgba(130,11,40,0.3)] transition cursor-pointer"
-            >
-              Ver Cardápio de Hoje
-            </button>
+            {/* Botão Retangular Limpo no Centro */}
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => onOpenMenu(weeklySpecial?.category)}
+                className="font-montserrat px-6 py-2.5 rounded-sm bg-[#6b0a20] hover:bg-[#820b28] active:scale-[0.98] text-white text-[11px] font-extrabold uppercase tracking-[0.18em] transition cursor-pointer shadow-xs"
+              >
+                VER CARDÁPIO DE HOJE
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Barra de Inscrição Clube Aroma em Pílula Abaixo do Caderno (Ref. 1) */}
-        <div className="mt-6 bg-[#fbf7ee] border border-[#c68e5b]/45 rounded-full px-4 sm:px-6 py-3 shadow-md">
+        {/* Barra de Inscrição Clube Aroma Abaixo da Folha */}
+        <div className="mt-7 bg-white rounded-xl px-5 sm:px-8 py-3.5 shadow-sm">
           {subscribed ? (
             <div className="flex items-center justify-center gap-2 text-[#626d4a] font-montserrat text-xs sm:text-sm font-bold py-1">
               <Check className="w-4 h-4 text-[#7e8b60]" />
@@ -266,7 +258,7 @@ export const LandingWeeklySection: React.FC<LandingWeeklySectionProps> = ({
               onSubmit={handleSubscribe}
               className="flex flex-col sm:flex-row items-center justify-between gap-3"
             >
-              <span className="font-montserrat text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#631a09] text-center sm:text-left">
+              <span className="font-montserrat text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#820b28] text-center sm:text-left">
                 Psiu! Receba as fornadas e novidades toda semana:
               </span>
               <div className="flex w-full sm:w-auto items-center gap-2">
@@ -277,11 +269,11 @@ export const LandingWeeklySection: React.FC<LandingWeeklySectionProps> = ({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="SEU MELHOR E-MAIL"
                   aria-label="Seu e-mail para receber novidades do Clube Aroma"
-                  className="font-montserrat flex-1 sm:w-56 px-4 py-2 rounded-full bg-white border border-[#c68e5b]/50 text-xs font-medium text-[#2b0a03] placeholder:text-[#924529]/55 focus:outline-none focus:ring-2 focus:ring-[#820b28]/35"
+                  className="font-montserrat flex-1 sm:w-56 px-3.5 py-2 rounded-sm bg-white border border-[#631a09]/35 text-xs font-medium text-[#631a09] placeholder:text-[#631a09]/45 focus:outline-none focus:ring-2 focus:ring-[#820b28]/30"
                 />
                 <button
                   type="submit"
-                  className="font-montserrat px-5 py-2 rounded-full bg-[#820b28] hover:bg-[#6b0820] text-[#f6efdd] text-xs font-extrabold uppercase tracking-wider transition cursor-pointer shrink-0"
+                  className="font-montserrat px-5 py-2 rounded-sm bg-[#6b0a20] hover:bg-[#820b28] text-white text-[11px] font-extrabold uppercase tracking-wider transition cursor-pointer shrink-0"
                 >
                   Inscrever
                 </button>

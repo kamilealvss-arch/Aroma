@@ -1,0 +1,1354 @@
+/* Escopo isolado do Mural de Avaliacoes na Grade Aramada (Aroma) */
+@keyframes swingIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-10deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg));
+  }
+}
+
+.aroma-mural-section {
+  --vinho: #820b28;
+  --vinho-escuro: #5c061b;
+  --verde: #7e8b60;
+  --creme: #ffffff;
+  --creme-papel: #f5ebd1;
+  --rose: #f6e7ea;
+  --kraft: #e5d2b8;
+  --ouro: #d79c36;
+  --tinta: #4c2320;
+  --fio: #211b19;
+  background-color: #ffffff;
+  color: var(--tinta);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+  & *, & *::before, & *::after {
+    box-sizing: border-box;
+  }
+  .lp-reviews-screen {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    min-height: 700px;
+    height: min(840px, 90vh);
+    max-height: 900px;
+    padding: 14px 22px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  /* Topo compacto com marca, nota média, filtros e botões */
+  .lp-topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 8px 16px;
+    background: #ffffff;
+    border: 1px solid rgba(130, 11, 40, 0.14);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(56, 30, 24, 0.07);
+  }
+
+  .lp-brand-block {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .back-link {
+    color: var(--vinho);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(130, 11, 40, 0.24);
+    background: #fff;
+    transition: background 0.18s;
+  }
+
+  .back-link:hover {
+    background: var(--rose);
+  }
+
+  .lp-heading {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    line-height: 1;
+  }
+
+  .lp-amarego {
+    font-family: "Amarego", Georgia, serif;
+    font-size: 32px;
+    color: var(--vinho);
+    padding-right: 3px;
+  }
+
+  .lp-sub {
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--tinta);
+  }
+
+  .lp-rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #f8efd9;
+    border: 1px solid rgba(215, 156, 54, 0.42);
+  }
+
+  .pill-score {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--vinho);
+  }
+
+  .pill-stars {
+    color: var(--ouro);
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  .pill-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(76, 35, 32, 0.72);
+  }
+
+  .lp-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+
+  .filter-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill {
+    border: 1.5px solid rgba(130, 11, 40, 0.22);
+    background: #fff;
+    color: var(--vinho);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .pill:hover {
+    border-color: var(--vinho);
+    background: var(--rose);
+  }
+
+  .pill.active {
+    background: var(--vinho);
+    border-color: var(--vinho);
+    color: var(--creme);
+  }
+
+  .lp-action-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-all-reviews {
+    border: 1.5px solid var(--verde);
+    background: #f3f6ec;
+    color: #465330;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+
+  .btn-all-reviews:hover {
+    background: var(--verde);
+    color: #fff;
+  }
+
+  .btn-new-review {
+    border: 0;
+    background: var(--vinho);
+    color: var(--creme);
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 6px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(130, 11, 40, 0.28);
+    transition: transform 0.16s, background 0.16s;
+  }
+
+  .btn-new-review:hover {
+    background: var(--vinho-escuro);
+    transform: translateY(-1px);
+  }
+
+  /* ============================================================
+     GRADE ARAMADA DE 1 TELA (RETÂNGULO METÁLICO FIXO)
+     ============================================================ */
+  .wire-grid-frame {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    border: 4px solid var(--fio);
+    box-shadow:
+      10px 14px 30px rgba(40, 22, 16, 0.18),
+      inset 4px 5px 12px rgba(40, 22, 16, 0.08);
+    background-color: #faf4e7;
+    /* Grade aramada realista com brilho metálico + sombra projetada na parede */
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(25, 20, 18, 0.92) 0px,
+        rgba(62, 54, 50, 0.85) 1.5px,
+        rgba(25, 20, 18, 0.92) 2.7px,
+        rgba(42, 26, 20, 0.16) 3.4px,
+        rgba(42, 26, 20, 0.05) 6.5px,
+        transparent 9px,
+        transparent 68px
+      ),
+      repeating-linear-gradient(
+        to right,
+        rgba(25, 20, 18, 0.92) 0px,
+        rgba(62, 54, 50, 0.85) 1.5px,
+        rgba(25, 20, 18, 0.92) 2.7px,
+        rgba(42, 26, 20, 0.15) 3.4px,
+        rgba(42, 26, 20, 0.04) 6.5px,
+        transparent 9px,
+        transparent 68px
+      ),
+      radial-gradient(ellipse at 50% 8%, rgba(255, 255, 255, 0.52), transparent 65%);
+    background-position: -1px -1px, -1px -1px, 0 0;
+    overflow: hidden;
+  }
+
+  /* Área livre onde as notinhas ficam presas "tortinhas" */
+  .wire-grid-canvas {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+  }
+
+  /* Rodapé discreto preso dentro da parte inferior da grade */
+  .grid-bottom-bar {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px;
+    background: linear-gradient(to top, rgba(246, 239, 221, 0.96) 55%, rgba(246, 239, 221, 0));
+  }
+
+  .grid-caption {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(76, 35, 32, 0.72);
+    font-style: italic;
+  }
+
+  .grid-see-all-link {
+    border: 0;
+    background: rgba(130, 11, 40, 0.92);
+    color: var(--creme);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(130, 11, 40, 0.25);
+    transition: transform 0.16s, background 0.16s;
+  }
+
+  .grid-see-all-link:hover {
+    background: var(--vinho-escuro);
+    transform: translateY(-1px);
+  }
+
+  /* ============================================================
+     NOTINHAS TORTINHAS COM TEXTURA REAL DE PAPEL (VERSÃO ORIGINAL)
+     ============================================================ */
+  .pinned-note {
+    position: absolute;
+    left: var(--x, 5%);
+    top: var(--y, 8%);
+    width: var(--w, 27%);
+    max-width: 345px;
+    min-width: 225px;
+    transform: rotate(var(--rot, -3deg));
+    transform-origin: 50% 0%;
+    transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), filter 0.26s ease;
+    z-index: var(--z, 2);
+  }
+
+  .pinned-note:hover {
+    transform: rotate(calc(var(--rot, 0deg) * 0.25)) translateY(-5px) scale(1.03);
+    z-index: 30;
+  }
+
+  .pinned-note.is-new {
+    animation: swingIn 0.65s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+
+
+  /* Camada da folha separada do texto (evita bug do Chrome de filter: drop-shadow ocultar texto rotacionado!) */
+  .paper-stage {
+    position: relative;
+    width: 100%;
+  }
+
+  .paper-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+    filter: drop-shadow(0 6px 8px rgba(42, 22, 14, 0.25)) drop-shadow(0 2px 3px rgba(42, 22, 14, 0.14));
+  }
+
+  .paper-bg-img.is-cover {
+    object-fit: cover;
+  }
+
+  .paper-bg-img.clip-oliva {
+    clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%, 0 16px);
+  }
+
+  .paper-bg-img.clip-rasgado {
+    clip-path: polygon(0 3%, 6% 0, 13% 3%, 21% 0, 29% 2%, 37% 0, 45% 3%, 53% 0, 61% 2%, 69% 0, 77% 3%, 85% 0, 93% 2%, 100% 3%, 99% 22%, 100% 44%, 98% 68%, 100% 96%, 92% 100%, 84% 97%, 76% 100%, 67% 98%, 58% 100%, 49% 97%, 40% 100%, 31% 98%, 22% 100%, 13% 97%, 5% 100%, 0 97%, 1% 72%, 0 46%, 2% 22%);
+  }
+
+  /* Conteúdo textual 100% livre de filter/clip-path/overflow para renderização nítida sempre */
+  .paper-content {
+    position: relative;
+    z-index: 2;
+    font-family: "Noto Serif", Georgia, serif;
+    color: #46231e;
+  }
+
+  /* --- ESPAÇAMENTO SEGURO PARA CADA FOLHA REAL --- */
+
+  /* 1. Folha pautada rasgada de caderno espiral */
+  .t-pautado-rasgado .paper-content {
+    padding: 20px 18px 20px 19%;
+    color: #46231e;
+  }
+
+  /* 2. Folha espiral creme com cartão vinho atrás deslocado */
+  .t-espiral-vinho {
+    position: relative;
+  }
+
+  .t-espiral-vinho .paper-backing {
+    position: absolute;
+    inset: 4px -4px -5px 6px;
+    background: #7b0923;
+    transform: rotate(-4.5deg);
+    border-radius: 2px;
+    box-shadow: 0 8px 18px rgba(42, 16, 18, 0.28);
+    z-index: 0;
+  }
+
+  .t-espiral-vinho .paper-content {
+    padding: 20px 18px 20px 15%;
+    color: #48221e;
+  }
+
+  /* 3. Tag vintage kraft-verde com ilhós */
+  .t-tag-vintage .paper-content {
+    padding: 15px 23% 15px 23%;
+    color: #363022;
+    min-height: 136px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .t-tag-vintage .note-head {
+    margin-bottom: 3px;
+  }
+
+  .t-tag-vintage .note-stars {
+    font-size: 14.5px;
+  }
+
+  .t-tag-vintage .note-fav {
+    margin-bottom: 4px;
+    font-size: 10px;
+    padding: 1px 7px;
+  }
+
+  .t-tag-vintage .note-text {
+    font-size: 11.6px;
+    line-height: 1.36;
+  }
+
+  .t-tag-vintage .note-author {
+    margin-top: 5px;
+    font-size: 10.5px;
+  }
+
+  /* 4. Cartão verde oliva escuro texturizado chanfrado */
+  .t-oliva-chanfrado .paper-content {
+    padding: 20px 20px 20px;
+    color: #f6efdd;
+  }
+
+  /* 5. Papel algodão artesanal com bordas rasgadas */
+  .t-algodao-rasgado .paper-content {
+    padding: 22px 20px 22px;
+    color: #4a231e;
+  }
+
+  /* 6. Folha pautada sálvia com furinhos redondos */
+  .t-pautado-salvia .paper-content {
+    padding: 20px 18px 20px 16%;
+    color: #363c27;
+  }
+
+  /* 7. Papel sálvia claro liso */
+  .t-salvia-liso .paper-content {
+    padding: 20px 19px 20px;
+    color: #363c27;
+  }
+
+  /* 8. Polaroid com textura real de papel algodão */
+  .t-polaroid .paper-content {
+    padding: 11px 11px 14px;
+    color: #4a231e;
+  }
+
+  /* Fitas washi e adesivos decorativos de scrapbook nas folhas */
+  .sheet-tape {
+    position: absolute;
+    z-index: 7;
+    pointer-events: none;
+    user-select: none;
+    height: auto;
+    filter: drop-shadow(0 2px 3px rgba(38, 22, 14, 0.2));
+  }
+
+  .sheet-tape.tape-top {
+    top: -11px;
+    left: 50%;
+    width: 112px;
+    transform: translateX(-50%) rotate(var(--tape-rot, -2deg));
+  }
+
+  .sheet-tape.tape-corner-tr {
+    top: -8px;
+    right: -14px;
+    width: 82px;
+    transform: rotate(32deg);
+  }
+
+  .sheet-tape.tape-corner-tl {
+    top: -8px;
+    left: -12px;
+    width: 82px;
+    transform: rotate(-28deg);
+  }
+
+  /* Etiquetas código de barras, asteriscos e botões automáticos nos cantos */
+  .sheet-deco {
+    position: absolute;
+    z-index: 9;
+    pointer-events: none;
+    user-select: none;
+    width: var(--deco-w, 50px);
+    height: auto;
+    transform: rotate(var(--deco-rot, -6deg));
+    filter: drop-shadow(0 2px 3px rgba(34, 18, 12, 0.22));
+  }
+
+  .sheet-deco.pos-bl { left: -16px; bottom: -16px; }
+  .sheet-deco.pos-br { right: -16px; bottom: -16px; }
+  .sheet-deco.pos-tr { right: -18px; top: 4px; }
+  .sheet-deco.pos-tl { left: -16px; top: 4px; }
+
+  .note-photo-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 118px;
+    overflow: hidden;
+    background: #ddd;
+    margin-bottom: 7px;
+  }
+
+  .note-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: sepia(0.08) contrast(1.03);
+  }
+
+  /* Grampinhos fotorrealistas no topo das notinhas */
+  .card-clip {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%) rotate(var(--clip-rot, 0deg));
+    z-index: 8;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 4px 5px rgba(24, 10, 12, 0.36));
+  }
+
+  .card-clip.clip-binder {
+    width: 44px;
+    top: -31px;
+  }
+
+  .card-clip.clip-bulldog {
+    width: 50px;
+    top: -26px;
+  }
+
+  /* Conteúdo interno das notinhas na grade */
+  .note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .note-stars {
+    display: inline-flex;
+    gap: 1px;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .note-stars .s-on {
+    color: #c78316;
+  }
+
+  .note-stars .s-off {
+    color: rgba(76, 35, 32, 0.22);
+  }
+
+  .is-dark .note-stars .s-on {
+    color: #f0d399;
+  }
+
+  .is-dark .note-stars .s-off {
+    color: rgba(246, 239, 221, 0.26);
+  }
+
+  .note-fav {
+    display: inline-block;
+    margin-bottom: 6px;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(126, 139, 96, 0.2);
+    color: #3f4b2b;
+  }
+
+  .is-dark .note-fav {
+    background: rgba(246, 239, 221, 0.16);
+    color: var(--creme);
+  }
+
+  .note-text {
+    margin: 0;
+    font-size: 12.6px;
+    line-height: 1.44;
+    word-break: break-word;
+  }
+
+  .t-polaroid .note-text {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+
+  .note-author {
+    margin-top: 7px;
+    font-size: 11px;
+    font-style: italic;
+    text-align: right;
+    opacity: 0.86;
+    padding-right: 4px;
+  }
+
+  /* Adesivos pretos da Aroma nos cantos externos (sem cobrir o texto!) */
+  .note-sticker {
+    position: absolute;
+    z-index: 9;
+    pointer-events: none;
+    user-select: none;
+    width: var(--st-w, 60px);
+    height: auto;
+    transform: rotate(var(--st-rot, -8deg));
+    filter: drop-shadow(0 0 1.3px #ffffff) drop-shadow(1px 3px 3px rgba(34, 16, 16, 0.28));
+  }
+
+  .note-sticker.pos-br { right: -22px; bottom: -20px; }
+  .note-sticker.pos-bl { left: -20px; bottom: -18px; }
+  .note-sticker.pos-tr { right: -20px; top: 8px; }
+
+  /* Notinha "+ deixar avaliação" presa na própria grade (folha pautada sálvia real!) */
+  .pinned-note.is-cta {
+    cursor: pointer;
+  }
+
+  .pinned-note.is-cta .paper-content {
+    text-align: center;
+    padding: 22px 18px 20px 16%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .cta-plus {
+    font-size: 26px;
+    line-height: 1;
+    color: var(--vinho);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-weight: 700;
+  }
+
+  .cta-title {
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--vinho);
+  }
+
+  .cta-sub {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: rgba(92, 39, 32, 0.78);
+  }
+
+  .grid-empty {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%) rotate(-1.5deg);
+    background: #f8efd9;
+    padding: 22px 28px;
+    font-family: "Noto Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--vinho);
+    box-shadow: 0 10px 24px rgba(42, 22, 14, 0.2);
+  }
+
+  /* ============================================================
+     MODAIS (TODAS AS AVALIAÇÕES — SEM GRADE + FORMULÁRIO)
+     ============================================================ */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px 16px;
+    background: rgba(34, 14, 18, 0.58);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+  }
+
+  .modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.24s ease;
+  }
+
+  .panel-close {
+    border: 0;
+    background: rgba(130, 11, 40, 0.09);
+    color: var(--vinho);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: background 0.16s;
+  }
+
+  .panel-close:hover {
+    background: rgba(130, 11, 40, 0.2);
+  }
+
+  /* --- MODAL 1: TODAS AS AVALIAÇÕES (LAYOUT LIMPO, SEM GRADE) --- */
+  .all-reviews-panel {
+    width: 100%;
+    max-width: 920px;
+    max-height: 90vh;
+    background: #fffaf0;
+    border-radius: 14px;
+    border: 1px solid rgba(130, 11, 40, 0.14);
+    box-shadow: 0 26px 64px rgba(20, 6, 10, 0.44);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .all-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 22px 26px 14px;
+    border-bottom: 1px solid rgba(130, 11, 40, 0.1);
+  }
+
+  .all-eyebrow {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: var(--verde);
+    margin-bottom: 4px;
+  }
+
+  .all-title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 28px;
+    color: var(--vinho);
+  }
+
+  .all-summary-box {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 24px;
+    padding: 18px 26px;
+    background: #f6efdd;
+    border-bottom: 1px solid rgba(130, 11, 40, 0.1);
+  }
+
+  .all-score-big {
+    text-align: center;
+    min-width: 112px;
+  }
+
+  .big-num {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--vinho);
+  }
+
+  .big-stars {
+    font-size: 18px;
+    color: var(--ouro);
+    margin: 4px 0 2px;
+  }
+
+  .big-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(76, 35, 32, 0.72);
+  }
+
+  .all-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 34px 1fr 28px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(76, 35, 32, 0.8);
+  }
+
+  .bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(130, 11, 40, 0.1);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ouro);
+  }
+
+  .all-summary-cta {
+    max-width: 210px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .all-summary-note {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: rgba(76, 35, 32, 0.78);
+  }
+
+  .all-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 26px;
+    border-bottom: 1px solid rgba(130, 11, 40, 0.08);
+    background: #fffdf8;
+  }
+
+  .sort-select {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--vinho);
+    background: #fff;
+    border: 1.5px solid rgba(130, 11, 40, 0.24);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+
+  .all-reviews-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 20px 26px 26px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-content: start;
+  }
+
+  .list-review-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid rgba(130, 11, 40, 0.12);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 3px 10px rgba(42, 22, 16, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .list-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .list-author-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .list-author {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--vinho);
+  }
+
+  .list-date {
+    font-size: 11.5px;
+    color: rgba(76, 35, 32, 0.56);
+  }
+
+  .list-stars {
+    font-size: 16px;
+    color: var(--ouro);
+    letter-spacing: 1px;
+  }
+
+  .list-stars .s-off {
+    color: rgba(76, 35, 32, 0.18);
+  }
+
+  .list-fav {
+    align-self: flex-start;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eef2e5;
+    color: #465330;
+  }
+
+  .list-text {
+    margin: 0;
+    font-family: "Noto Serif", Georgia, serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--tinta);
+  }
+
+  .list-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .list-photos img {
+    width: 156px;
+    height: 156px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid rgba(130, 11, 40, 0.1);
+    box-shadow: 0 3px 10px rgba(42, 22, 16, 0.08);
+  }
+
+  .list-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  .list-delete-btn {
+    border: 0;
+    background: transparent;
+    color: var(--vinho);
+    font-family: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    opacity: 0.65;
+    cursor: pointer;
+  }
+
+  .list-delete-btn:hover {
+    opacity: 1;
+  }
+
+  .list-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 16px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--vinho);
+  }
+
+  /* --- MODAL 2: FORMULÁRIO DE NOVA AVALIAÇÃO --- */
+  .review-sheet {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background-color: #fffaf0;
+    border-radius: 12px;
+    padding: 30px 28px 24px;
+    box-shadow: 0 24px 56px rgba(20, 6, 10, 0.45);
+    border: 1px solid rgba(130, 11, 40, 0.16);
+  }
+
+  .review-sheet .panel-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 27px;
+    color: var(--vinho);
+  }
+
+  .sheet-subtitle {
+    margin: 4px 0 18px;
+    font-size: 13.5px;
+    color: rgba(76, 35, 32, 0.76);
+  }
+
+  .form-block {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vinho);
+    margin-bottom: 6px;
+  }
+
+  .label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .sticker-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--verde);
+  }
+
+  .star-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255, 252, 245, 0.85);
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(130, 11, 40, 0.14);
+  }
+
+  .star-picker {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .star-btn {
+    border: 0;
+    background: transparent;
+    padding: 2px;
+    font-size: 30px;
+    line-height: 1;
+    color: rgba(76, 35, 32, 0.22);
+    cursor: pointer;
+    transition: transform 0.14s, color 0.14s;
+  }
+
+  .star-btn:hover,
+  .star-btn.hover,
+  .star-btn.active {
+    color: var(--ouro);
+  }
+
+  .star-btn:hover {
+    transform: scale(1.16);
+  }
+
+  .star-mood {
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--vinho);
+  }
+
+  .tag-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .tag-chip {
+    border: 1.5px solid rgba(126, 139, 96, 0.45);
+    background: rgba(255, 255, 255, 0.85);
+    color: #495434;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .tag-chip.active {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: #fff;
+  }
+
+  .text-input,
+  .text-area {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--tinta);
+    background: rgba(255, 252, 245, 0.92);
+    border: 1.5px solid rgba(76, 35, 32, 0.22);
+    border-radius: 6px;
+    padding: 9px 12px;
+  }
+
+  .text-input:focus,
+  .text-area:focus {
+    outline: none;
+    border-color: var(--vinho);
+  }
+
+  .text-area {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .char-counter {
+    text-align: right;
+    font-size: 11px;
+    color: rgba(76, 35, 32, 0.6);
+    margin-top: 3px;
+  }
+
+  .clip-picker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+  }
+
+  .clip-opt {
+    border: 2px solid rgba(76, 35, 32, 0.14);
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 8px;
+    height: 66px;
+    padding: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .clip-opt img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .clip-opt.active {
+    border-color: var(--vinho);
+    background: var(--rose);
+  }
+
+  .sticker-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+    padding: 9px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: rgba(255, 252, 245, 0.72);
+    border: 1.5px dashed rgba(130, 11, 40, 0.3);
+    border-radius: 8px;
+  }
+
+  .sticker-opt {
+    border: 2px solid transparent;
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 8px;
+    height: 80px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+
+  .sticker-opt:hover {
+    transform: scale(1.06) rotate(-2deg);
+  }
+
+  .sticker-opt.active {
+    border-color: var(--vinho);
+    background: #fff;
+  }
+
+  .sticker-opt img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .photo-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    background: rgba(255, 252, 245, 0.85);
+    border: 1.5px dashed rgba(130, 11, 40, 0.35);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--vinho);
+    cursor: pointer;
+  }
+
+  .photo-upload-btn input {
+    display: none;
+  }
+
+  .photo-preview-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .photo-thumb {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  .photo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-thumb button {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 19px;
+    height: 19px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(130, 11, 40, 0.88);
+    color: #fff;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .form-error {
+    min-height: 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--vinho);
+    margin-bottom: 6px;
+  }
+
+  .sheet-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .btn-cancel {
+    border: 0;
+    background: transparent;
+    color: rgba(76, 35, 32, 0.72);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .btn-submit {
+    border: 0;
+    background: var(--vinho);
+    color: var(--creme);
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 16.5px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(130, 11, 40, 0.3);
+  }
+
+  /* ============================================================
+     RESPONSIVO (TELAS MENORES / MOBILE)
+     ============================================================ */
+  @media (max-width: 980px) {
+    .lp-reviews-screen {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      padding: 12px 12px 28px;
+    }
+
+    .wire-grid-canvas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 38px 22px;
+      padding: 40px 18px 20px;
+    }
+
+    .pinned-note {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+    }
+
+    .all-summary-box {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .all-summary-cta {
+      max-width: none;
+    }
+
+    .all-reviews-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+}

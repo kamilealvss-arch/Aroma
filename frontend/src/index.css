@@ -122,15 +122,15 @@ body {
   height: 0 !important;
 }
 
-/* Padronagem Oficial Listrada Aroma (Verde Oliva & Creme) */
+/* Padronagem Oficial Listrada Aroma (Verde Oliva & Branco) */
 .bg-aroma-stripes {
-  background-color: #f6efdd;
+  background-color: #ffffff;
   background-image: repeating-linear-gradient(
     to right,
     #7e8b60 0px,
     #7e8b60 64px,
-    #f6efdd 64px,
-    #f6efdd 128px
+    #ffffff 64px,
+    #ffffff 128px
   );
 }
 
@@ -143,43 +143,63 @@ body {
   font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
 }
 
-/* Fundo Quadriculado Editorial Creme Aroma (Ref. 1 em cores oficiais) */
-.bg-aroma-grid {
-  background-color: #f6efdd;
-  background-image:
-    linear-gradient(to right, rgba(198, 142, 91, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(198, 142, 91, 0.22) 1px, transparent 1px);
-  background-size: 28px 28px;
+.font-script {
+  font-family: 'Satisfy', 'Playfair Display', cursive;
 }
 
-/* Listras Verticais Sutis Vinho & Creme Aroma (Seção Dividida Ref. 1) */
-.bg-aroma-pinstripes-wine {
-  background-color: #f6efdd;
+.font-editorial-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Listras Verticais Suaves Verde Sálvia & Branco do Hero */
+.bg-aroma-hero-stripes {
+  background-color: #ffffff;
   background-image: repeating-linear-gradient(
     to right,
-    rgba(130, 11, 40, 0.085) 0px,
-    rgba(130, 11, 40, 0.085) 18px,
-    #f6efdd 18px,
-    #f6efdd 36px
+    #e8ecde 0px,
+    #e8ecde 44px,
+    #ffffff 44px,
+    #ffffff 88px
   );
 }
 
-/* Faixa Ticket / Xadrez Alternado Aroma (Vinho, Creme, Verde Oliva) */
+/* Fundo Quadriculado Editorial Branco Aroma */
+.bg-aroma-grid {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(198, 142, 91, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(198, 142, 91, 0.2) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Listras Verticais Sutis Vinho & Branco Aroma */
+.bg-aroma-pinstripes-wine {
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(130, 11, 40, 0.08) 0px,
+    rgba(130, 11, 40, 0.08) 18px,
+    #ffffff 18px,
+    #ffffff 36px
+  );
+}
+
+/* Faixa Ticket / Xadrez Alternado Aroma (Vinho, Branco, Verde Oliva) */
 .bg-aroma-checker-strip {
   height: 22px;
-  background-color: #f6efdd;
+  background-color: #ffffff;
   background-image:
     repeating-linear-gradient(
       to right,
       #820b28 0px,
       #820b28 22px,
-      #f6efdd 22px,
-      #f6efdd 44px
+      #ffffff 22px,
+      #ffffff 44px
     ),
     repeating-linear-gradient(
       to right,
-      #f6efdd 0px,
-      #f6efdd 22px,
+      #ffffff 0px,
+      #ffffff 22px,
       #7e8b60 22px,
       #7e8b60 44px
     );

@@ -66,7 +66,7 @@ export const LandingOccasionsStrip: React.FC<LandingEditorialProps> = ({
   onOpenMenu,
 }) => {
   return (
-    <section className="bg-[#f6efdd] pt-4 pb-14 px-4 sm:px-6 lg:px-8">
+    <section className="bg-white pt-4 pb-14 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {OCCASIONS.map((item) => {
           const sample = findCategorySampleProduct(products, item.category);
@@ -77,11 +77,11 @@ export const LandingOccasionsStrip: React.FC<LandingEditorialProps> = ({
               key={item.title}
               type="button"
               onClick={() => onOpenMenu(item.category)}
-              className="group flex items-center gap-3.5 text-left bg-[#fbf7ee] hover:bg-white border border-[#c68e5b]/35 rounded-2xl p-3 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer"
+              className="group flex items-center gap-3.5 text-left bg-white hover:bg-stone-50/70 border border-[#c68e5b]/35 rounded-2xl p-3 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer"
             >
               <div
                 className={`w-20 h-20 rounded-xl shrink-0 overflow-hidden flex items-center justify-center relative ${
-                  thumbSrc ? 'bg-[#f6efdd] border border-[#c68e5b]/25' : item.accentBg
+                  thumbSrc ? 'bg-stone-50 border border-[#c68e5b]/25' : item.accentBg
                 }`}
               >
                 {sample?.cutoutImageUrl ? (
@@ -153,7 +153,7 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
          ========================================================= */}
       <section
         id="detalhes"
-        className="relative bg-[#f6efdd] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-x-clip"
+        className="relative bg-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-x-clip"
       >
         <div className="max-w-6xl mx-auto">
           {/* Título Centralizado com Selos Roseta Flutuantes */}
@@ -198,43 +198,43 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
           {/* 4 Cards Numerados Levemente Inclinados e Sobrepostos (100% Paleta Aroma) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 items-stretch pt-2">
             {/* Card 01 — Verde Oliva Aroma (#7e8b60) */}
-            <article className="relative lg:-rotate-3 lg:-mr-2 lg:z-10 hover:rotate-0 hover:-translate-y-2 hover:z-30 transition-all duration-300 bg-[#7e8b60] text-[#f6efdd] rounded-[26px] p-6 sm:p-7 shadow-[0_18px_36px_rgba(99,26,9,0.16)] flex flex-col justify-between min-h-[290px]">
+            <article className="relative lg:-rotate-3 lg:-mr-2 lg:z-10 hover:rotate-0 hover:-translate-y-2 hover:z-30 transition-all duration-300 bg-[#7e8b60] text-white rounded-[26px] p-6 sm:p-7 shadow-[0_18px_36px_rgba(99,26,9,0.16)] flex flex-col justify-between min-h-[290px]">
               <div>
-                <span className="font-montserrat inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-[#f6efdd]/20 border border-[#f6efdd]/30 text-[11px] font-extrabold tracking-widest">
+                <span className="font-montserrat inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-white/20 border border-white/30 text-[11px] font-extrabold tracking-widest">
                   01
                 </span>
                 <h3 className="font-amarego text-2xl sm:text-3xl leading-tight mt-4">
                   Grãos 100% Arábica
                 </h3>
-                <p className="font-montserrat text-xs sm:text-sm text-[#f6efdd]/90 mt-3 leading-relaxed">
+                <p className="font-montserrat text-xs sm:text-sm text-white/90 mt-3 leading-relaxed">
                   Seleção de microlotes com torra fresca e moagem na hora para preservar notas doces e corpo aveludado.
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-between pt-3 border-t border-[#f6efdd]/20">
-                <span className="font-montserrat text-[10px] font-bold uppercase tracking-widest text-[#f6efdd]/80">
+              <div className="mt-6 flex items-center justify-between pt-3 border-t border-white/20">
+                <span className="font-montserrat text-[10px] font-bold uppercase tracking-widest text-white/80">
                   Qualidade na Origem
                 </span>
-                <AromaFourPointStar size={16} color="#f6efdd" />
+                <AromaFourPointStar size={16} color="#ffffff" />
               </div>
             </article>
 
             {/* Card 02 — Terracota Aroma (#924529) com recorte de produto real */}
-            <article className="relative lg:rotate-2 lg:-mx-2 lg:z-20 hover:rotate-0 hover:-translate-y-2 hover:z-30 transition-all duration-300 bg-[#924529] text-[#f6efdd] rounded-[26px] p-6 sm:p-7 shadow-[0_20px_40px_rgba(99,26,9,0.2)] flex flex-col justify-between min-h-[290px] overflow-hidden">
+            <article className="relative lg:rotate-2 lg:-mx-2 lg:z-20 hover:rotate-0 hover:-translate-y-2 hover:z-30 transition-all duration-300 bg-[#924529] text-white rounded-[26px] p-6 sm:p-7 shadow-[0_20px_40px_rgba(99,26,9,0.2)] flex flex-col justify-between min-h-[290px] overflow-hidden">
               <div>
-                <span className="font-montserrat inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-[#f6efdd]/20 border border-[#f6efdd]/30 text-[11px] font-extrabold tracking-widest">
+                <span className="font-montserrat inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-white/20 border border-white/30 text-[11px] font-extrabold tracking-widest">
                   02
                 </span>
                 <h3 className="font-amarego text-2xl sm:text-3xl leading-tight mt-4">
                   Apresentação Artesanal
                 </h3>
-                <p className="font-montserrat text-xs sm:text-sm text-[#eddcc0] mt-3 leading-relaxed">
+                <p className="font-montserrat text-xs sm:text-sm text-white/90 mt-3 leading-relaxed">
                   Doces folhados, tortas e cafés preparados com estética de vitrine que convidam os olhos antes do primeiro gole.
                 </p>
               </div>
 
               {cardShowcaseProduct && (cardShowcaseProduct.cutoutImageUrl || cardShowcaseProduct.imageUrl) ? (
                 <div className="mt-4 flex items-end justify-end">
-                  <div className="w-24 h-24 rounded-2xl bg-[#f6efdd]/15 border border-[#f6efdd]/25 p-1.5 flex items-center justify-center overflow-hidden">
+                  <div className="w-24 h-24 rounded-2xl bg-white/15 border border-white/25 p-1.5 flex items-center justify-center overflow-hidden">
                     {cardShowcaseProduct.cutoutImageUrl ? (
                       <GourmetCutoutImage
                         src={cardShowcaseProduct.cutoutImageUrl}
@@ -252,8 +252,8 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="mt-6 flex items-center justify-between pt-3 border-t border-[#f6efdd]/20">
-                  <span className="font-montserrat text-[10px] font-bold uppercase tracking-widest text-[#eddcc0]">
+                <div className="mt-6 flex items-center justify-between pt-3 border-t border-white/20">
+                  <span className="font-montserrat text-[10px] font-bold uppercase tracking-widest text-white/85">
                     Fornada Diária
                   </span>
                   <AromaFourPointStar size={16} color="#c68e5b" />
@@ -262,20 +262,20 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
             </article>
 
             {/* Card 03 — Vinho Aroma (#820b28) */}
-            <article className="relative lg:-rotate-1.5 lg:-mx-2 lg:z-10 hover:rotate-0 hover:-translate-y-2 hover:z-30 transition-all duration-300 bg-[#820b28] text-[#f6efdd] rounded-[26px] p-6 sm:p-7 shadow-[0_18px_36px_rgba(130,11,40,0.24)] flex flex-col justify-between min-h-[290px]">
+            <article className="relative lg:-rotate-1.5 lg:-mx-2 lg:z-10 hover:rotate-0 hover:-translate-y-2 hover:z-30 transition-all duration-300 bg-[#820b28] text-white rounded-[26px] p-6 sm:p-7 shadow-[0_18px_36px_rgba(130,11,40,0.24)] flex flex-col justify-between min-h-[290px]">
               <div>
-                <span className="font-montserrat inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-[#f6efdd]/20 border border-[#f6efdd]/30 text-[11px] font-extrabold tracking-widest">
+                <span className="font-montserrat inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-white/20 border border-white/30 text-[11px] font-extrabold tracking-widest">
                   03
                 </span>
                 <h3 className="font-amarego text-2xl sm:text-3xl leading-tight mt-4">
                   Para Cada Ocasião
                 </h3>
-                <p className="font-montserrat text-xs sm:text-sm text-[#f6efdd]/90 mt-3 leading-relaxed">
+                <p className="font-montserrat text-xs sm:text-sm text-white/90 mt-3 leading-relaxed">
                   Do espresso rápido no balcão às caixas e combos de brunch para celebrar reuniões e encontros especiais.
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-between pt-3 border-t border-[#f6efdd]/20">
-                <span className="font-montserrat text-[10px] font-bold uppercase tracking-widest text-[#eddcc0]">
+              <div className="mt-6 flex items-center justify-between pt-3 border-t border-white/20">
+                <span className="font-montserrat text-[10px] font-bold uppercase tracking-widest text-white/85">
                   Combos &amp; Mesa
                 </span>
                 <AromaFourPointStar size={16} color="#c68e5b" />
@@ -311,11 +311,11 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
          ========================================================= */}
       <section
         id="eventos"
-        className="border-y border-[#820b28]/15 bg-[#f6efdd] overflow-hidden"
+        className="border-y border-[#820b28]/15 bg-white overflow-hidden"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2">
-          {/* Lado Esquerdo: Editorial Creme */}
-          <div className="bg-[#f6efdd] px-6 sm:px-10 lg:px-16 py-16 sm:py-20 flex flex-col justify-center">
+          {/* Lado Esquerdo: Editorial Branco */}
+          <div className="bg-white px-6 sm:px-10 lg:px-16 py-16 sm:py-20 flex flex-col justify-center">
             <span className="font-montserrat text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.22em] text-[#924529]">
               Eventos • Aniversários • Coffee Break
             </span>
@@ -357,7 +357,7 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenMenu('Combos & Brunch')}
-                className="font-montserrat inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#820b28] hover:bg-[#6b0820] active:scale-[0.98] text-[#f6efdd] text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_8px_22px_rgba(130,11,40,0.28)] transition cursor-pointer"
+                className="font-montserrat inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#820b28] hover:bg-[#6b0820] active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_8px_22px_rgba(130,11,40,0.28)] transition cursor-pointer"
               >
                 <span>Ver Combos &amp; Encomendas</span>
                 <ArrowRight className="w-4 h-4" />
@@ -390,10 +390,10 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
 
               {/* Moldura Polaroid/Editorial Levemente Inclinada */}
               <div className="relative bg-white p-4 sm:p-5 rounded-2xl border-2 border-[#631a09]/20 shadow-[0_24px_50px_rgba(99,26,9,0.22)] rotate-1">
-                <div className="relative rounded-xl bg-gradient-to-br from-[#f6efdd] via-[#fbf7ee] to-[#eddcc0] p-6 min-h-[280px] flex flex-col items-center justify-center overflow-hidden border border-[#c68e5b]/30">
+                <div className="relative rounded-xl bg-white p-6 min-h-[280px] flex flex-col items-center justify-center overflow-hidden border border-[#c68e5b]/30">
                   <div className="flex items-center justify-center gap-4 w-full">
                     {eventShowcasePrimary && (eventShowcasePrimary.cutoutImageUrl || eventShowcasePrimary.imageUrl) ? (
-                      <div className="w-40 h-40 sm:w-44 sm:h-44 rounded-2xl bg-white/85 border border-[#c68e5b]/30 p-2 shadow-sm flex items-center justify-center overflow-hidden">
+                      <div className="w-40 h-40 sm:w-44 sm:h-44 rounded-2xl bg-stone-50 border border-[#c68e5b]/30 p-2 shadow-sm flex items-center justify-center overflow-hidden">
                         {eventShowcasePrimary.cutoutImageUrl ? (
                           <GourmetCutoutImage
                             src={eventShowcasePrimary.cutoutImageUrl}
@@ -411,13 +411,13 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
                       </div>
                     ) : (
                       <div className="w-40 h-40 rounded-full bg-[#820b28] flex items-center justify-center shadow-lg">
-                        <Coffee className="w-16 h-16 text-[#f6efdd]" />
+                        <Coffee className="w-16 h-16 text-white" />
                       </div>
                     )}
 
                     {eventShowcaseSecondary &&
                       (eventShowcaseSecondary.cutoutImageUrl || eventShowcaseSecondary.imageUrl) && (
-                        <div className="hidden sm:flex w-28 h-28 rounded-2xl bg-[#fbf7ee] border border-[#820b28]/20 p-2 shadow-sm items-center justify-center overflow-hidden -ml-6 mt-12 rotate-3">
+                        <div className="hidden sm:flex w-28 h-28 rounded-2xl bg-white border border-[#820b28]/20 p-2 shadow-sm items-center justify-center overflow-hidden -ml-6 mt-12 rotate-3">
                           {eventShowcaseSecondary.cutoutImageUrl ? (
                             <GourmetCutoutImage
                               src={eventShowcaseSecondary.cutoutImageUrl}
@@ -446,7 +446,7 @@ export const LandingDetailsAndEvents: React.FC<LandingEditorialProps> = ({
 
                 {/* Etiqueta de papel pendurada no canto inferior direito */}
                 <div className="mt-3 flex items-center justify-end">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#f6efdd] border border-[#631a09]/25 -rotate-2 shadow-xs">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#631a09]/25 -rotate-2 shadow-xs">
                     <span className="w-2 h-2 rounded-full bg-[#820b28]" />
                     <span className="font-montserrat text-[10px] font-bold uppercase tracking-wider text-[#631a09]">
                       Curadoria Artesanal • Aroma
