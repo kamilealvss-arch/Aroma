@@ -302,65 +302,53 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* ========================================================
           1. CABEÇALHO MOBILE SUPERIOR (md:hidden)
-             NO CARDÁPIO: TOLDO VINHO COM BORDA ESCALOPADA E "Aroma" CENTRALIZADO
+             NO CARDÁPIO: BARRA VINHO COM "Aroma" CENTRALIZADO E BORDA QUADRICULADA VERDE/CREME
              INCLUI NAVBAR DE SUBCATEGORIAS QUANDO HOUVER
          ======================================================== */}
       {currentView === 'client' ? (
-        <header className="md:hidden sticky top-0 z-30 bg-transparent select-none">
-          <div className="relative z-20 drop-shadow-[0_3px_6px_rgba(130,11,40,0.22)]">
-            <div className="relative bg-[#820b28] text-white px-4 pt-3.5 pb-2.5 flex items-center justify-center">
-              <button
-                type="button"
-                onClick={onBackToAdmin || (() => onViewChange('admin'))}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 text-white/45 hover:text-white active:scale-95 transition cursor-pointer"
-                aria-label="Voltar ao Painel Administrativo"
-                title="Voltar ao Painel Administrativo"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
+        <header className="md:hidden sticky top-0 z-30 bg-[#820b28] text-white shadow-md select-none">
+          <div className="relative bg-[#820b28] text-white px-4 py-3 flex items-center justify-center">
+            <button
+              type="button"
+              onClick={onBackToAdmin || (() => onViewChange('admin'))}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 text-white/45 hover:text-white active:scale-95 transition cursor-pointer"
+              aria-label="Voltar ao Painel Administrativo"
+              title="Voltar ao Painel Administrativo"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
 
-              <button
-                type="button"
-                onClick={() => onClientCategoryChange?.('HOME')}
-                className="cursor-pointer focus:outline-none active:scale-95 transition-transform"
-                aria-label="Ir para o início do Cardápio Aroma"
+            <button
+              type="button"
+              onClick={() => onClientCategoryChange?.('HOME')}
+              className="cursor-pointer focus:outline-none active:scale-95 transition-transform"
+              aria-label="Ir para o início do Cardápio Aroma"
+            >
+              <span
+                className="block text-[34px] leading-none font-normal text-white tracking-wide"
+                style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
               >
-                <span
-                  className="block text-[34px] leading-none font-normal text-white tracking-wide"
-                  style={{ fontFamily: "'Amarego', 'Abril Fatface', Georgia, serif" }}
-                >
-                  Aroma
-                </span>
-              </button>
-            </div>
-
-            {/* Borda inferior em formato de toldo escalopado */}
-            <div className="relative w-full h-[13px] -mt-[1px] overflow-hidden leading-none pointer-events-none">
-              <svg
-                className="w-full h-[13px] block"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <pattern
-                    id="client-mobile-header-scallops"
-                    width="26"
-                    height="13"
-                    patternUnits="userSpaceOnUse"
-                  >
-                    <path d="M 0,0 L 26,0 A 13,13 0 0,1 0,0 Z" fill="#820b28" />
-                  </pattern>
-                </defs>
-                <rect width="100%" height="13" fill="url(#client-mobile-header-scallops)" />
-              </svg>
-            </div>
+                Aroma
+              </span>
+            </button>
           </div>
+
+          {/* Barra inferior quadriculada verde (#7f8c61) e creme (#f6efdd) */}
+          <div
+            className="w-full h-[6px] pointer-events-none"
+            aria-hidden="true"
+            style={{
+              backgroundColor: '#f6efdd',
+              backgroundImage:
+                'repeating-linear-gradient(90deg, #7f8c61 0px, #7f8c61 6px, #f6efdd 6px, #f6efdd 12px)',
+            }}
+          />
 
           {/* ========================================================
               NAVBAR MOBILE DE SUBCATEGORIAS (Apenas quando no Cardápio e houver subcategorias)
              ======================================================== */}
           {activeSubcategories.length > 0 && (
-            <div className="relative z-10 -mt-[13px] pt-[21px] pb-2 px-3 bg-white/95 backdrop-blur-xs text-stone-800 border-b border-stone-200/90 shadow-xs flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+            <div className="bg-white text-stone-800 border-b border-stone-200/90 shadow-xs px-3 py-2 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
               {/* Botão "Todos" */}
               <button
                 type="button"
